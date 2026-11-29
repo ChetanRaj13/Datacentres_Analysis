@@ -59,6 +59,21 @@
       <!-- Top Map Controls & Filter Bar -->
       <div class="map-filter-bar">
         
+        <!-- Background Layer Switcher: Groundwater | Energy -->
+        <div class="layer-switch-container">
+          <span class="layer-switch-label">Layer:</span>
+          <div class="layer-switch-toggle" role="group" aria-label="Map Background Layer">
+            <button class="layer-switch-btn active" id="btn-layer-gw" data-layer="groundwater">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              Groundwater
+            </button>
+            <button class="layer-switch-btn" id="btn-layer-energy" data-layer="energy">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              Energy
+            </button>
+          </div>
+        </div>
+
         <!-- Search Input -->
         <div class="filter-search">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -142,6 +157,36 @@
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle; margin-right:3px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
           Reset
         </button>
+      </div>
+
+      <!-- Energy Layer Sub-navigation (Visible only when Energy layer is active) -->
+      <div class="energy-subnav-bar" id="energy-subnav" style="display: none;">
+        <div class="energy-options-group" role="tablist" aria-label="Energy Sub-options">
+          <button class="energy-opt-btn active" data-energy-opt="1" role="tab" aria-selected="true" id="opt-energy-1">
+            <span class="opt-num">1</span> Energy Demand (MW)
+          </button>
+          <button class="energy-opt-btn" data-energy-opt="2" role="tab" aria-selected="false" id="opt-energy-2">
+            <span class="opt-num">2</span> Demand vs Firm Capacity
+          </button>
+          <button class="energy-opt-btn" data-energy-opt="3" role="tab" aria-selected="false" id="opt-energy-3">
+            <span class="opt-num">3</span> Demand vs total capacity (nameplate)
+          </button>
+          <button class="energy-opt-btn" data-energy-opt="4" role="tab" aria-selected="false" id="opt-energy-4">
+            <span class="opt-num">4</span> DISCOM Ratings
+          </button>
+          <button class="energy-opt-btn" data-energy-opt="5" role="tab" aria-selected="false" id="opt-energy-5">
+            <span class="opt-num">5</span> Planned DC load vs peak
+          </button>
+        </div>
+        <!-- Option 5 Sub-basis toggle buttons (shown only when Option 5 is active) -->
+        <div class="energy-opt5-subgroup" id="energy-opt5-subgroup" style="display: none;" role="tablist" aria-label="Option 5 Basis">
+          <button class="energy-opt-basis-btn active" data-energy-basis="it" id="opt-basis-it" role="tab" aria-selected="true">
+            IT-load basis
+          </button>
+          <button class="energy-opt-basis-btn" data-energy-basis="facility" id="opt-basis-facility" role="tab" aria-selected="false">
+            Facility-load basis (net)
+          </button>
+        </div>
       </div>
 
       <!-- Leaflet Map Container -->
@@ -468,6 +513,7 @@
 
   <!-- Modular Application Scripts & Data Fallback for Direct file:// Double-Click -->
   <script src="data_bundle.js"></script>
+  <script src="energy.js"></script>
   <script src="dashboard.js"></script>
   <script src="map.js"></script>
   <script src="app.js"></script>

@@ -7,13 +7,25 @@
       "rows_needing_district_centroid_fallback": 28
     },
     "groundwater_districts.json": {
-      "description": "Known groundwater stress data for the 29 districts in this project (subset of the person's larger nationwide file). category is already CGWB's official 4-band label (Safe / Semi-critical / Critical / Over-exploited) — use directly for the color gradient on these districts; for all other districts in the nationwide file, derive the same category from stage_of_extraction_pct using cutoffs 70/90/100.",
+      "description": "Known groundwater stress data for the 29 districts in this project (subset of the person's larger nationwide file). category is already CGWB's official 4-band label (Safe / Semi-critical / Critical / Over-exploited) \u2014 use directly for the color gradient on these districts; for all other districts in the nationwide file, derive the same category from stage_of_extraction_pct using cutoffs 70/90/100.",
       "row_count": 30
+    },
+    "energy_states.json": {
+      "description": "State-level energy demand, firm-capacity headroom, nameplate headroom with renewables, supply scores (1 to 5), PFC 14th DISCOM ratings, and planned data centre load as % of peak for all 36 states and entities.",
+      "row_count": 36,
+      "join_key": "state",
+      "options": [
+        "1. Energy demand (peak_demand_MW, CEA Apr 2025 - Feb 2026)",
+        "2. Demand vs firm capacity (firm-capacity headroom over peak demand, supply_score 1 to 5)",
+        "3. Demand vs total capacity incl. renewables (headroom_total_pct, supply_score_total_nameplate 1 to 5)",
+        "4. DISCOM ratings (discom_score 1 to 5, avg_discom_score, PFC 14th Integrated Rating)",
+        "5. Planned data centre load as % of state peak (dc_planned_it_pct_of_state_peak, dc_planned_facility_net_pct_of_state_peak)"
+      ]
     }
   },
   "color_gradient": {
     "Safe": {
-      "threshold": "< 70%",
+      "threshold": "<= 70%",
       "suggested_color": "green"
     },
     "Semi-critical": {
@@ -29,6 +41,6 @@
       "suggested_color": "red"
     }
   },
-  "join_key": "Join data_centres.json to district boundaries on (state, district). Join groundwater_districts.json to district boundaries the same way.",
+  "join_key": "Join data_centres.json to district boundaries on (state, district). Join groundwater_districts.json to district boundaries the same way. Join energy_states.json to district polygons on state.",
   "see_also": "agent.md for full build spec, caveats, and flagged data-quality notes."
 }

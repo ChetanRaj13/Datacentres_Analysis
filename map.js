@@ -29,6 +29,11 @@
       this.renderMarkers();
       this.setupEventListeners();
 
+      // Initialize Energy layer module if available
+      if (window.EnergyLayer) {
+        window.EnergyLayer.init(this.map, this.districtsLayer, this.geojsonData);
+      }
+
       // Force Leaflet to update its geometry and fit India bounds cleanly
       setTimeout(() => {
         if (this.map) {
@@ -137,6 +142,9 @@
       this.districtsLayer = L.geoJSON(this.geojsonData, {
         pane: 'districtsPane',
         style: function (feature) {
+          if (window.EnergyLayer && window.EnergyLayer.isEnergyActive) {
+            return window.EnergyLayer.getFeatureStyle(feature);
+          }
           const props = feature.properties || {};
           const color = props.color || self.getCategoryColor(props.category);
 
