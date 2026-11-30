@@ -21,6 +21,16 @@
         "4. DISCOM ratings (discom_score 1 to 5, avg_discom_score, PFC 14th Integrated Rating)",
         "5. Planned data centre load as % of state peak (dc_planned_it_pct_of_state_peak, dc_planned_facility_net_pct_of_state_peak)"
       ]
+    },
+    "climate_districts.json": {
+      "description": "Regional climate context (temperature, wet-bulb, and extreme heat days) for the 29 data-centre hosting districts from ERA5-Land hourly reanalysis (1950-2025) with Bayesian GEV 50-year return levels (reference year 2026) and 90% credible intervals. Note: This is macroclimatic context with uncertainty, strictly not an evaluative risk score, composite index, or site engineering design sizing value.",
+      "row_count": 29,
+      "join_key": "District, State",
+      "options": [
+        "1. Temperature: 50-year extreme (°C)",
+        "2. Wet-bulb: 50-year extreme (°C)",
+        "3. Days at or above 40 °C (1991–2020 mean)"
+      ]
     }
   },
   "color_gradient": {
@@ -41,6 +51,6 @@
       "suggested_color": "red"
     }
   },
-  "join_key": "Join data_centres.json to district boundaries on (state, district). Join groundwater_districts.json to district boundaries the same way. Join energy_states.json to district polygons on state.",
+  "join_key": "Join data_centres.json to district boundaries on (state, district). Join groundwater_districts.json to district boundaries the same way. Join energy_states.json to district polygons on state. Join climate_districts.json to district boundaries on (state, district).",
   "see_also": "agent.md for full build spec, caveats, and flagged data-quality notes."
 }

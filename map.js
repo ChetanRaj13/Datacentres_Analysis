@@ -34,6 +34,11 @@
         window.EnergyLayer.init(this.map, this.districtsLayer, this.geojsonData);
       }
 
+      // Initialize Climate layer module if available
+      if (window.ClimateLayer) {
+        window.ClimateLayer.init(this.map, this.districtsLayer, this.geojsonData);
+      }
+
       // Force Leaflet to update its geometry and fit India bounds cleanly
       setTimeout(() => {
         if (this.map) {
@@ -142,6 +147,9 @@
       this.districtsLayer = L.geoJSON(this.geojsonData, {
         pane: 'districtsPane',
         style: function (feature) {
+          if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+            return window.ClimateLayer.getFeatureStyle(feature);
+          }
           if (window.EnergyLayer && window.EnergyLayer.isEnergyActive) {
             return window.EnergyLayer.getFeatureStyle(feature);
           }
@@ -181,7 +189,11 @@
               if (e.target && e.target.closeTooltip) {
                 e.target.closeTooltip();
               }
-              self.inspectDistrict(props);
+              if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+                window.ClimateLayer.inspectDistrict(props);
+              } else {
+                self.inspectDistrict(props);
+              }
             }
           });
 

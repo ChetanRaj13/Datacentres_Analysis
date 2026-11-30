@@ -21,7 +21,7 @@
       <div class="brand-badge">TISS 2026</div>
       <div>
         <h1 class="brand-title">India AI Data Centre <span class="accent">Sustainability</span></h1>
-        <div class="brand-subtitle">Groundwater Stress & Capacity Assessment Across 29 Hosting Districts</div>
+        <div class="brand-subtitle">Groundwater Stress, Energy & Regional Climate Assessment Across 29 Hosting Districts</div>
       </div>
     </div>
 
@@ -70,6 +70,10 @@
             <button class="layer-switch-btn" id="btn-layer-energy" data-layer="energy">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               Energy
+            </button>
+            <button class="layer-switch-btn" id="btn-layer-climate" data-layer="climate">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
+              Climate
             </button>
           </div>
         </div>
@@ -185,6 +189,21 @@
           </button>
           <button class="energy-opt-basis-btn" data-energy-basis="facility" id="opt-basis-facility" role="tab" aria-selected="false">
             Facility-load basis (net)
+          </button>
+        </div>
+      </div>
+
+      <!-- Climate Layer Sub-navigation (Visible only when Climate layer is active) -->
+      <div class="climate-subnav-bar" id="climate-subnav" style="display: none;">
+        <div class="climate-options-group" role="tablist" aria-label="Climate Sub-options">
+          <button class="climate-opt-btn active" data-climate-opt="1" role="tab" aria-selected="true" id="opt-climate-1">
+            <span class="opt-num">1</span> Temperature: 50-year extreme (°C)
+          </button>
+          <button class="climate-opt-btn" data-climate-opt="2" role="tab" aria-selected="false" id="opt-climate-2">
+            <span class="opt-num">2</span> Wet-bulb: 50-year extreme (°C)
+          </button>
+          <button class="climate-opt-btn" data-climate-opt="3" role="tab" aria-selected="false" id="opt-climate-3">
+            <span class="opt-num">3</span> Days at or above 40 °C (1991–2020 mean)
           </button>
         </div>
       </div>
@@ -514,6 +533,7 @@
   <!-- Modular Application Scripts & Data Fallback for Direct file:// Double-Click -->
   <script src="data_bundle.js"></script>
   <script src="energy.js"></script>
+  <script src="climate.js"></script>
   <script src="dashboard.js"></script>
   <script src="map.js"></script>
   <script src="app.js"></script>
