@@ -1864,6 +1864,29 @@ footer.site-footer {
   display: none;
 }
 
+#energy-legend-card {
+  width: 295px;
+}
+
+#energy-legend-card .legend-title {
+  white-space: normal;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#energy-legend-card .legend-title > div:first-child {
+  flex: 1 1 auto;
+  line-height: 1.35;
+}
+
+#energy-legend-card .state-data-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
 /* FIX Issue 1: Dedicated right-side container for the energy legend so it
    never overlaps the left-side layer-switcher or filter bar.
    Created dynamically by energy.js when energy mode is first activated. */

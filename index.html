@@ -35,7 +35,7 @@
       <button class="nav-tab-btn" id="tab-summary" data-target="summary-view">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
         Summary Analytics
-        <span class="tab-count">10 KPIs</span>
+        <span class="tab-count">18 KPIs</span>
       </button>
     </nav>
 
@@ -498,6 +498,116 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- SECTION 4: REGIONAL ENERGY GRID & HEADROOM CONSTRAINTS -->
+        <div class="section-label-header" style="margin-top: 48px;">04 // Regional Energy Grid & Headroom Constraints</div>
+        <div class="kpi-grid" id="energy-kpi-cards-grid" style="margin-bottom: 24px;">
+          <!-- Rendered dynamically from summary_stats.json energy_kpi_cards -->
+        </div>
+
+        <div class="charts-grid" style="margin-bottom: 48px;">
+          <!-- Chart 8: Firm Headroom vs Peak Demand by Host State -->
+          <div class="chart-card col-6">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">Firm Capacity Headroom vs. Peak Demand</h3>
+                <button class="info-btn" data-info-id="chart-energy-headroom" aria-label="Explain Firm Headroom chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">Firm supply (thermal, hydro, nuclear) minus peak demand as % of peak (CEA Feb 2026). Negative bars indicate firm supply deficit.</p>
+            </div>
+            <div class="chart-canvas-wrapper" style="min-height: 360px;">
+              <canvas id="chart-energy-headroom"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 9: Planned DC Load as % of State Peak -->
+          <div class="chart-card col-6">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">Planned DC Load vs. State Peak Demand (%)</h3>
+                <button class="info-btn" data-info-id="chart-energy-dc-pct" aria-label="Explain Planned DC Load % chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">Ratio of announced/planned IT compute capacity to state instantaneous peak electrical demand (Apr 2025 &ndash; Feb 2026, CEA).</p>
+            </div>
+            <div class="chart-canvas-wrapper" style="min-height: 360px;">
+              <canvas id="chart-energy-dc-pct"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 10: DISCOM Financial & Operational Scores -->
+          <div class="chart-card col-12">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">State-Owned DISCOM Financial & Operational Health (PFC FY25)</h3>
+                <button class="info-btn" data-info-id="chart-energy-discom" aria-label="Explain DISCOM Health chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">PFC 14th Integrated Rating of Power Distribution Utilities. Mean score of state-owned DISCOMs across host states (Score &ge;85 is Band 1 / Grade A+; &lt;35 is Band 5 / Grade D).</p>
+            </div>
+            <div class="chart-canvas-wrapper" style="min-height: 360px;">
+              <canvas id="chart-energy-discom"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: REGIONAL CLIMATE CONTEXT & EXTREME HEAT EXPOSURE -->
+        <div class="section-label-header" style="margin-top: 48px;">05 // Regional Climate Context & Extreme Heat Exposure</div>
+        <div class="kpi-grid" id="climate-kpi-cards-grid" style="margin-bottom: 24px;">
+          <!-- Rendered dynamically from summary_stats.json climate_kpi_cards -->
+        </div>
+
+        <div class="charts-grid">
+          <!-- Chart 11: 50-Year Return Level Extreme Temperature -->
+          <div class="chart-card col-12">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">50-Year Extreme Temperature (RL50) Ranked Across 29 Hosting Districts</h3>
+                <button class="info-btn" data-info-id="chart-climate-extreme-temp" aria-label="Explain Extreme Temperature chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">Bayesian GEV posterior median 50-year return level (&deg;C) from ERA5-Land (1950&ndash;2025). Whiskers depict 90% credible intervals.</p>
+            </div>
+            <div class="chart-canvas-wrapper tall">
+              <canvas id="chart-climate-extreme-temp"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 12: 50-Year Return Level Extreme Wet-Bulb Temperature -->
+          <div class="chart-card col-6">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">50-Year Extreme Wet-Bulb Temperature (RL50)</h3>
+                <button class="info-btn" data-info-id="chart-climate-extreme-wetbulb" aria-label="Explain Extreme Wet-Bulb chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">Bayesian GEV posterior median 50-year return level (&deg;C) of annual maximum wet-bulb (Stull 2011). Constrains evaporative cooling efficacy.</p>
+            </div>
+            <div class="chart-canvas-wrapper" style="min-height: 480px;">
+              <canvas id="chart-climate-extreme-wetbulb"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 13: Mean Annual Extreme Heat Days (>= 40°C) -->
+          <div class="chart-card col-6">
+            <div class="chart-header">
+              <div class="chart-title-row">
+                <h3 class="chart-title">Mean Annual Extreme Heat Days (Days &ge; 40&deg;C)</h3>
+                <button class="info-btn" data-info-id="chart-climate-heat-days" aria-label="Explain Heat Days chart" title="Explain this chart">i</button>
+              </div>
+              <p class="chart-caption">1991&ndash;2020 climatological normal of days per year with Tmax &ge; 40&deg;C. High heat-day exposure increases chiller power consumption and peak electrical demand.</p>
+            </div>
+            <div class="chart-canvas-wrapper" style="min-height: 480px;">
+              <canvas id="chart-climate-heat-days"></canvas>
+            </div>
+          </div>
+
+          <!-- Climate Methodological Caveat Card -->
+          <div class="chart-card col-12" style="background:#f8fafc; border-left:4px solid #0284c7;">
+            <div style="padding:14px 18px; font-size:12px; line-height:1.6; color:#334155;">
+              <strong style="color:#0f172a; font-family:'Bricolage Grotesque', sans-serif; font-size:13px;">Methodological Protocol &amp; Caveats for Regional Climate Context:</strong><br>
+              Regional context at about 10 km (ERA5-Land grid). Not site microclimate. Not for engineering design values.
+              Class breaks are display classes, not risk scores. 50-year values are model estimates with wide uncertainty.
+              Never combine regional climate context with water or energy risk scores.
+            </div>
+          </div>
         </div>
 
       </div>

@@ -156,6 +156,108 @@
       methodology: 'Solid circle markers denote verified coordinates (exact site, plot, or village). Hollow dashed rings denote district centroid fallbacks. Marker radius scales with the square root of capacity (MW).',
       sustainabilitySignificance: 'Maintains absolute spatial honesty by ensuring unverified pipeline MoUs are immediately distinguishable from verified physical installations.'
     }
+,
+// --- Energy Section Explanations ---
+    'kpi-energy-peak': {
+      title: 'Host States Total Peak Electrical Demand',
+      tag: 'Grid Demand',
+      whatItMeasures: 'Combined instantaneous transmission peak power demand recorded across all 14 data centre host states (235,502 MW / 235.5 GW).',
+      methodology: 'Central Electricity Authority (CEA) Executive Summary, February 2026 (p. 39).',
+      sustainabilitySignificance: 'Provides the aggregate electrical grid scale against which data centre power requirements are evaluated.'
+    },
+    'kpi-energy-deficit': {
+      title: 'Host States in Firm Power Deficit',
+      tag: 'Firm Headroom',
+      whatItMeasures: '7 of 14 host states (50%) have negative firm capacity headroom, where dispatchable thermal, hydro, and nuclear capacity falls below instantaneous peak demand.',
+      methodology: 'CEA February 2026 installed capacity minus peak demand, strictly excluding intermittent renewables (solar and wind).',
+      sustainabilitySignificance: 'Data centres require 24/7/365 baseload reliability. Siting hyperscale clusters in firm-deficit states (Karnataka, West Bengal, Haryana, Delhi, Telangana, Bihar, UP) forces dependence on regional grid imports or diesel backup generators.'
+    },
+    'kpi-energy-dc-share': {
+      title: 'Highest DC Load Share of State Peak',
+      tag: 'Grid Penetration',
+      whatItMeasures: 'In Maharashtra, planned data centre IT load (5,392.9 MW) represents 17.5% of the entire state\'s instantaneous peak electrical demand (30,782 MW).',
+      methodology: 'Empirical data centre inventory v1.2 planned IT capacity matched against CEA 2025-26 state peak demand.',
+      sustainabilitySignificance: 'A single industrial sub-sector demanding nearly a fifth of state peak transmission capacity creates unprecedented substation bottlenecks and localized grid congestion in corridors like Navi Mumbai.'
+    },
+    'kpi-energy-discom': {
+      title: 'Host State DISCOM Integrated Rating Spread',
+      tag: 'Utility Delivery Risk',
+      whatItMeasures: 'Wide disparity in distribution utility financial viability, ranging from 10.2 (Telangana, Grade D / Band 5) to 97.8 (Gujarat, Grade A+ / Band 1).',
+      methodology: 'Power Finance Corporation (PFC) 14th Integrated Rating of Power Distribution Utilities (FY2024-25).',
+      sustainabilitySignificance: 'Weak DISCOMs (Telangana, Maharashtra MSEDCL, Karnataka) struggle with balance-sheet liquidity, capital upgrades for substation feeders, and timely renewable power wheeling.'
+    },
+    'chart-energy-headroom': {
+      title: 'Firm Capacity Headroom vs. Peak Demand',
+      tag: 'Supply Adequacy',
+      whatItMeasures: 'Percentage difference between dispatchable firm capacity and peak demand across the 14 host states.',
+      methodology: 'CEA February 2026 Executive Summary. Formula: (Firm Capacity − Peak Demand) / Peak Demand × 100.',
+      sustainabilitySignificance: 'Highlights which state grids have native firm power buffers to support continuous AI compute loads without compromising domestic and agricultural supplies.'
+    },
+    'chart-energy-dc-pct': {
+      title: 'Planned DC Load vs. State Peak Demand (%)',
+      tag: 'Grid Ingress Ratio',
+      whatItMeasures: 'Ratio of planned data centre IT capacity to state peak demand.',
+      methodology: 'Dissertation inventory v1.2 divided by CEA 2025-26 instantaneous transmission peak.',
+      sustainabilitySignificance: 'Reveals disproportionate grid stress in Maharashtra (17.5%), Andhra Pradesh (8.5%), and Telangana (6.0%).'
+    },
+    'chart-energy-discom': {
+      title: 'DISCOM Integrated Rating & Delivery Health',
+      tag: 'Utility Solvency',
+      whatItMeasures: 'Mean operational and financial performance score of state-owned power distribution companies.',
+      methodology: 'PFC 14th Integrated Rating (FY25), Ministry of Power.',
+      sustainabilitySignificance: 'Low utility health threatens long-term reliability and tariff stability for high-uptime compute infrastructure.'
+    },
+
+    // --- Climate Section Explanations ---
+    'kpi-climate-max-temp': {
+      title: 'Highest 50-Year Extreme Temperature',
+      tag: 'Thermal Extreme',
+      whatItMeasures: 'Sonipat (Haryana) exhibits the highest 50-year return level extreme temperature among all 29 hosting districts at 46.37°C Bayesian posterior median [45.74 – 47.16°C 90% CI].',
+      methodology: 'Bayesian GEV extreme value fit on ERA5-Land hourly maximum annual 2 m temperatures (1950–2025).',
+      sustainabilitySignificance: 'Extreme dry-bulb temperatures force air-cooled chillers to operate at degraded efficiency, driving up PUE and peak power draw during summer heatwaves.'
+    },
+    'kpi-climate-max-wetbulb': {
+      title: 'Highest 50-Year Extreme Wet-Bulb',
+      tag: 'Cooling Thermodynamic Limit',
+      whatItMeasures: 'North 24 Parganas (West Bengal) has the highest 50-year return level wet-bulb temperature at 30.85°C Bayesian median [30.61 – 31.23°C 90% CI].',
+      methodology: 'Bayesian GEV fit on annual maxima of hourly Stull (2011) 2 m wet-bulb temperature from ERA5-Land (1950–2025).',
+      sustainabilitySignificance: 'Wet-bulb temperatures approaching 31°C approach the thermodynamic threshold where evaporative cooling towers lose heat rejection capability, requiring auxiliary mechanical refrigeration.'
+    },
+    'kpi-climate-heat-days': {
+      title: 'Maximum Annual Heat Stress Days (≥40°C)',
+      tag: 'Heat Exposure Duration',
+      whatItMeasures: 'Sonipat (Haryana) averages 46.4 days per year with temperatures reaching or exceeding 40°C (1991–2020 climatological normal).',
+      methodology: 'ERA5-Land hourly temperature dataset averaged over the 1991–2020 World Meteorological Organization (WMO) baseline period.',
+      sustainabilitySignificance: 'Persistent multi-week extreme heat requires continuous high-capacity chiller plant operation, amplifying water consumption in evaporative cooling systems.'
+    },
+    'kpi-climate-districts-20days': {
+      title: 'Districts Facing >20 Extreme Heat Days/Year',
+      tag: 'Regional Heat Vulnerability',
+      whatItMeasures: '8 of 29 hosting districts (27.6%) experience more than 20 days per year with temperatures exceeding 40°C.',
+      methodology: 'WMO 1991–2020 climatological normal from ERA5-Land hourly records.',
+      sustainabilitySignificance: 'Clusters heavily in the National Capital Region (Sonipat, Gurugram, Gautam Buddha Nagar/Noida) and Central India (Indore), creating compounding stress where groundwater is also critically over-exploited.'
+    },
+    'chart-climate-extreme-temp': {
+      title: '50-Year Extreme Temperature (RL50) Ranked Across Hosting Districts',
+      tag: 'Extreme Dry-Bulb Context',
+      whatItMeasures: 'Bayesian GEV posterior median 50-year return level temperature (°C) for all 29 hosting districts.',
+      methodology: 'ERA5-Land 1950–2025 hourly annual maxima fitted using PyMC/emcee Bayesian GEV with uninformative priors (R-hat <= 1.01).',
+      sustainabilitySignificance: 'Non-evaluative physical context: displays regional macroclimate at ~10 km grid resolution. Not site microclimate or engineering design values.'
+    },
+    'chart-climate-extreme-wetbulb': {
+      title: '50-Year Extreme Wet-Bulb Temperature (RL50)',
+      tag: 'Wet-Bulb Cooling Limit',
+      whatItMeasures: 'Bayesian median 50-year return level wet-bulb temperature (°C) across 29 hosting districts.',
+      methodology: 'Hourly 2 m temperature and dew point processed via Stull (2011) empirical psychrometric formulation.',
+      sustainabilitySignificance: 'Coastal districts (Kolkata, Visakhapatnam, Mumbai, Chennai) exhibit extreme wet-bulb peaks >30°C, severely limiting evaporative cooling efficiency.'
+    },
+    'chart-climate-heat-days': {
+      title: 'Mean Annual Extreme Heat Days (Days ≥ 40°C)',
+      tag: 'Climatological Normal',
+      whatItMeasures: 'Annual frequency of days with maximum temperature >= 40°C over 1991–2020.',
+      methodology: 'ERA5-Land 30-year climatological normal.',
+      sustainabilitySignificance: 'Quantifies cumulative seasonal cooling overhead across hosting regions.'
+    }
   };
 
   // Expose globally so map and app can access
@@ -175,7 +277,17 @@
       'Planned facility/grid load': 'kpi-planned-facility',
       'Sites with a verified real-world location': 'kpi-verified-sites',
       'Districts already over-exploited for groundwater': 'kpi-overexploited-districts',
-      'Most severe groundwater stress': 'kpi-most-severe-stress'
+      'Most severe groundwater stress': 'kpi-most-severe-stress',
+// Energy KPIs
+      'Host states total peak electrical load': 'kpi-energy-peak',
+      'Host states facing firm power deficit': 'kpi-energy-deficit',
+      'Highest DC load share of state peak': 'kpi-energy-dc-share',
+      'Host state DISCOM integrated rating spread': 'kpi-energy-discom',
+      // Climate KPIs
+      'Highest 50-yr extreme temperature': 'kpi-climate-max-temp',
+      'Highest 50-yr extreme wet-bulb': 'kpi-climate-max-wetbulb',
+      'Maximum annual heat stress days (≥40°C)': 'kpi-climate-heat-days',
+      'Districts with >20 extreme heat days/year': 'kpi-climate-districts-20days'
     },
 
     // Initialize the Summary View with data from summary_stats.json
@@ -184,15 +296,17 @@
         console.error('No summary data provided to Dashboard');
         return;
       }
-      this.renderKPICards(summaryData.kpi_cards || []);
+      this.renderKPICards(summaryData.kpi_cards || [], 'kpi-cards-grid');
+      this.renderKPICards(summaryData.energy_kpi_cards || [], 'energy-kpi-cards-grid');
+      this.renderKPICards(summaryData.climate_kpi_cards || [], 'climate-kpi-cards-grid');
       this.renderCharts(summaryData.charts || {});
       this.initInfoPopovers();
     },
 
-    // Render 10 KPI Cards with contextual "i" buttons
-    renderKPICards: function (cards) {
-      const container = document.getElementById('kpi-cards-grid');
-      if (!container) return;
+    // Render KPI Cards with contextual "i" buttons into specified container
+    renderKPICards: function (cards, containerId = 'kpi-cards-grid') {
+      const container = document.getElementById(containerId);
+      if (!container || !cards) return;
 
       container.innerHTML = '';
 
@@ -201,11 +315,11 @@
         cardEl.className = 'kpi-card';
 
         // Styling variants for key thematic cards
-        if (card.label.includes('Planned IT load')) {
+        if (card.label.includes('Planned IT load') || card.label.includes('Highest DC load')) {
           cardEl.classList.add('featured-orange');
-        } else if (card.label.includes('over-exploited')) {
+        } else if (card.label.includes('over-exploited') || card.label.includes('deficit') || card.label.includes('extreme temperature')) {
           cardEl.classList.add('featured-alert');
-        } else if (card.label.includes('Most severe')) {
+        } else if (card.label.includes('Most severe') || card.label.includes('extreme heat') || card.label.includes('extreme wet-bulb')) {
           cardEl.classList.add('featured-dark');
         }
 
@@ -395,6 +509,14 @@
       this.renderJJMTapCoverage(chartsData.jjm_tap_coverage_ranked || []);
       this.renderFacilitiesByGWZone(chartsData.facilities_by_gw_zone || []);
       this.renderFacilitiesByLocation(chartsData.facilities_by_location_type || []);
+      // Energy Layer Charts
+      this.renderEnergyHeadroom(chartsData.energy_headroom_by_state || []);
+      this.renderEnergyDCPct(chartsData.energy_dc_pct_by_state || []);
+      this.renderEnergyDiscom(chartsData.energy_discom_scores_by_state || []);
+      // Regional Climate Context Charts
+      this.renderClimateExtremeTemp(chartsData.climate_extreme_temp_ranked || []);
+      this.renderClimateExtremeWetbulb(chartsData.climate_extreme_wetbulb_ranked || []);
+      this.renderClimateHeatDays(chartsData.climate_heat_days_ranked || []);
     },
 
     // 1. Data Centres by State (Horizontal Bar)
@@ -928,7 +1050,342 @@
           }
         }
       });
+    },
+    // 8. Firm Capacity Headroom vs Peak Demand by Host State (Horizontal Bar)
+    renderEnergyHeadroom: function (data) {
+      const ctx = document.getElementById('chart-energy-headroom');
+      if (!ctx || !data || data.length === 0) return;
+
+      const labels = data.map(d => d.state);
+      const values = data.map(d => d.headroom_pct);
+      const bgColors = data.map(d => {
+        const h = d.headroom_pct;
+        if (h >= 10) return '#10b981'; // surplus >= 10%
+        if (h >= 3) return '#3b82f6';  // surplus 3-10%
+        if (h >= -3) return '#f59e0b'; // tight balance -3 to +3%
+        if (h >= -10) return '#f97316'; // deficit -3 to -10%
+        return '#ef4444'; // heavy deficit < -10%
+      });
+
+      this.charts.energyHeadroom = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Firm Headroom (%)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 4,
+            barThickness: 16
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = data[context.dataIndex];
+                  const sign = item.headroom_pct > 0 ? '+' : '';
+                  return ` Headroom: ${sign}${item.headroom_pct}% (Band ${item.supply_score}) | Firm: ${item.firm_capacity_MW.toLocaleString()} MW vs Peak: ${item.peak_demand_MW.toLocaleString()} MW`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { callback: v => v + '%' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: 600 } }
+            }
+          }
+        }
+      });
+    },
+
+    // 9. Planned DC Load as % of State Peak Demand (Horizontal Bar)
+    renderEnergyDCPct: function (data) {
+      const ctx = document.getElementById('chart-energy-dc-pct');
+      if (!ctx || !data || data.length === 0) return;
+
+      const labels = data.map(d => d.state);
+      const values = data.map(d => d.dc_planned_it_pct_of_state_peak);
+
+      this.charts.energyDCPct = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Planned DC IT Load % of Peak',
+            data: values,
+            backgroundColor: '#8b5cf6',
+            borderRadius: 4,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = data[context.dataIndex];
+                  return ` ${item.dc_planned_it_pct_of_state_peak}% of state peak | Planned IT: ${item.dc_planned_it_mw.toLocaleString()} MW vs Peak: ${item.peak_demand_MW.toLocaleString()} MW`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { callback: v => v + '%' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: 600 } }
+            }
+          }
+        }
+      });
+    },
+
+    // 10. State-Owned DISCOM Financial & Operational Health (Horizontal Bar)
+    renderEnergyDiscom: function (data) {
+      const ctx = document.getElementById('chart-energy-discom');
+      if (!ctx || !data || data.length === 0) return;
+
+      const validData = data.filter(d => typeof d.avg_discom_score === 'number');
+      const labels = validData.map(d => d.state);
+      const values = validData.map(d => d.avg_discom_score);
+      const bgColors = values.map(sc => {
+        if (sc >= 85) return '#059669'; // Band 1: >= 85 (Grade A+)
+        if (sc >= 65) return '#0284c7'; // Band 2: 65 - 85 (Grade A/B)
+        if (sc >= 50) return '#0891b2'; // Band 3: 50 - 65 (Grade B)
+        if (sc >= 35) return '#d97706'; // Band 4: 35 - 50 (Grade C)
+        return '#dc2626'; // Band 5: < 35 (Grade D)
+      });
+
+      this.charts.energyDiscom = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'DISCOM Score (0-100)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 4,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = validData[context.dataIndex];
+                  return ` Score: ${item.avg_discom_score} (Band ${item.discom_score_band}) | Utilities: ${item.evaluated_discoms || 'None'}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { stepSize: 20 }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: 600 } }
+            }
+          }
+        }
+      });
+    },
+
+    // 11. 50-Year Return Level Extreme Temperature Ranked (Horizontal Bar)
+    renderClimateExtremeTemp: function (data) {
+      const ctx = document.getElementById('chart-climate-extreme-temp');
+      if (!ctx || !data || data.length === 0) return;
+
+      const labels = data.map(d => `${d.district} (${d.state})`);
+      const values = data.map(d => d.median_C);
+      const bgColors = values.map(v => {
+        if (v >= 45.0) return '#dc2626'; // >= 45 C: dark red
+        if (v >= 43.0) return '#ea580c'; // 43-45 C: orange-red
+        if (v >= 40.0) return '#f59e0b'; // 40-43 C: amber
+        return '#3b82f6'; // < 40 C: blue
+      });
+
+      this.charts.climateExtremeTemp = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '50-Yr Extreme Temp (°C)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 4,
+            barThickness: 14
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = data[context.dataIndex];
+                  return ` ${item.median_C}°C Bayesian median [90% CI: ${item.p05_C}°C – ${item.p95_C}°C, width: ${item.ci_width_C}°C] (${item.fit_status})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 36,
+              max: 48,
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { callback: v => v + '°C' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: 500 } }
+            }
+          }
+        }
+      });
+    },
+
+    // 12. 50-Year Return Level Extreme Wet-Bulb Temperature (Horizontal Bar)
+    renderClimateExtremeWetbulb: function (data) {
+      const ctx = document.getElementById('chart-climate-extreme-wetbulb');
+      if (!ctx || !data || data.length === 0) return;
+
+      const labels = data.map(d => `${d.district} (${d.state})`);
+      const values = data.map(d => d.median_C);
+      const bgColors = values.map(v => {
+        if (v >= 30.5) return '#0284c7'; // high wet-bulb: cyan/blue
+        if (v >= 29.0) return '#0ea5e9'; // moderate-high
+        if (v >= 27.0) return '#38bdf8'; // moderate
+        return '#93c5fd'; // lower
+      });
+
+      this.charts.climateExtremeWetbulb = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '50-Yr Extreme Wet-Bulb (°C)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 4,
+            barThickness: 12
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = data[context.dataIndex];
+                  return ` ${item.median_C}°C Bayesian median [90% CI: ${item.p05_C}°C – ${item.p95_C}°C] (${item.fit_status})`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 24,
+              max: 32,
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { callback: v => v + '°C' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 10, weight: 500 } }
+            }
+          }
+        }
+      });
+    },
+
+    // 13. Mean Annual Extreme Heat Days (Days >= 40°C) (Horizontal Bar)
+    renderClimateHeatDays: function (data) {
+      const ctx = document.getElementById('chart-climate-heat-days');
+      if (!ctx || !data || data.length === 0) return;
+
+      const labels = data.map(d => `${d.district} (${d.state})`);
+      const values = data.map(d => d.mean_days_ge_40C);
+      const bgColors = values.map(v => {
+        if (v >= 30) return '#b45309'; // >= 30 days: deep amber
+        if (v >= 15) return '#d97706'; // 15-30 days: amber
+        if (v >= 5) return '#f59e0b';  // 5-15 days: light amber
+        return '#cbd5e1'; // < 5 days: slate
+      });
+
+      this.charts.climateHeatDays = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Days >= 40°C per year',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 4,
+            barThickness: 12
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const item = data[context.dataIndex];
+                  return ` ${item.mean_days_ge_40C} days/year (1991–2020 normal)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(32, 32, 32, 0.06)' },
+              ticks: { precision: 0 }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 10, weight: 500 } }
+            }
+          }
+        }
+      });
     }
+
   };
 
   window.Dashboard = Dashboard;
