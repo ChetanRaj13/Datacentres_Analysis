@@ -307,13 +307,13 @@
       const records = this.getDistrictRecords(p.district, p.state);
 
       if (records.length === 0) {
-        // Outside hosting districts: Light grey
+        // Outside hosting districts: Light muted grey base
         return {
-          fillColor: '#cbd5e1',
-          weight: 0.8,
-          opacity: 0.9,
-          color: '#ffffff',
-          fillOpacity: 0.55
+          fillColor: '#f1f5f9',
+          weight: 0.5,
+          opacity: 0.7,
+          color: '#cbd5e1',
+          fillOpacity: 0.40
         };
       }
 
@@ -341,16 +341,16 @@
           opacity: 1.0,
           color: '#0284c7', // Coastal ocean blue
           dashArray: '3, 4',
-          fillOpacity: 0.75
+          fillOpacity: 0.88
         };
       }
 
       return {
         fillColor: fillColor,
-        weight: 0.8,
-        opacity: 0.9,
+        weight: 1.5,
+        opacity: 1.0,
         color: '#ffffff',
-        fillOpacity: 0.72
+        fillOpacity: 0.88
       };
     },
 
@@ -359,6 +359,10 @@
       if (!this.districtsLayer) return;
 
       const self = this;
+      this.districtsLayer.options.style = function (feat) {
+        return self.getFeatureStyle(feat);
+      };
+
       this.districtsLayer.eachLayer(layer => {
         const feat = layer.feature;
         if (!feat) return;
@@ -423,6 +427,19 @@
       if (!this.districtsLayer || !window.MapView) return;
 
       const self = this;
+      this.districtsLayer.options.style = function (feat) {
+        const props = (feat && feat.properties) || {};
+        const color = props.color || (window.MapView && window.MapView.getCategoryColor ? window.MapView.getCategoryColor(props.category) : '#2b9a66');
+        return {
+          fillColor: color,
+          weight: 0.8,
+          opacity: 0.9,
+          color: '#ffffff',
+          fillOpacity: 0.68,
+          dashArray: null
+        };
+      };
+
       this.districtsLayer.eachLayer(layer => {
         const feat = layer.feature;
         if (!feat) return;
@@ -466,7 +483,7 @@
 
       if (records.length === 0) {
         return `
-          <div style="font-family:'Inter', sans-serif; min-width:180px;">
+          <div style="font-family:'Inter', sans-serif; min-width:180px; max-width:320px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word; line-height:1.4;">
             <strong style="font-size:13px; font-family:'Bricolage Grotesque', sans-serif;">${props.district}</strong>
             <div style="font-size:11px; color:#64748b;">${props.state}</div>
             <div style="margin-top:6px; font-size:11.5px; color:#475569; font-style:italic;">Climate not assessed for this district</div>
@@ -482,7 +499,7 @@
       if (records.length > 1) {
         const parentDist = primary.district;
         sharedNotice = `
-          <div style="font-size:11px; font-weight:600; color:#334155; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:5px 8px; margin-bottom:8px; line-height:1.35;">
+          <div style="font-size:11px; font-weight:600; color:#334155; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:5px 8px; margin-bottom:8px; line-height:1.35; white-space:normal; word-break:break-word;">
             Shared 2011 boundary: this polygon covers two hosting districts. Colour shows ${parentDist}.
           </div>
         `;
@@ -491,7 +508,7 @@
       // Render details for each hosting district in this polygon
       const cardsHtml = records.map(rec => this.formatSingleDistrictCard(rec)).join('<div style="border-top:1px dashed #cbd5e1; margin:8px 0;"></div>');
 
-      return `<div style="font-family:'Inter', sans-serif; min-width:270px; max-width:340px;">${sharedNotice}${cardsHtml}</div>`;
+      return `<div style="font-family:'Inter', sans-serif; min-width:260px; max-width:320px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word; line-height:1.4;">${sharedNotice}${cardsHtml}</div>`;
     },
 
     // Format single district card content
@@ -679,16 +696,16 @@
 
       legendCard.innerHTML = `
         <div class="legend-title">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${activeScale[3].color};"></span>
-            <span>${optTitle}</span>
+          <div style="display:flex; align-items:flex-start; gap:6px; flex:1 1 auto;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${activeScale[3].color}; margin-top:3px; flex-shrink:0;"></span>
+            <span style="line-height:1.35;">${optTitle}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
             <button class="info-btn" id="btn-climate-info" aria-label="Explain climate metrics" title="Explain climate metrics">i</button>
           </div>
         </div>
         <div class="legend-body">
-          <div class="legend-subtitle">${optSubtitle}</div>
+          <div class="legend-subtitle" style="word-break:break-word; line-height:1.35;">${optSubtitle}</div>
           
           <div class="legend-scale-climate">
             ${scaleItemsHtml}
@@ -710,13 +727,13 @@
             </div>
           </div>
 
-          <div class="legend-caveat-note" style="margin-top:8px; font-size:10px; color:#475569; line-height:1.35; border-top:1px solid #e2e8f0; padding-top:6px;">
+          <div class="legend-caveat-note" style="margin-top:8px; font-size:10px; color:#475569; line-height:1.35; border-top:1px solid #e2e8f0; padding-top:6px; word-break:break-word;">
             <div>Regional context at about 10 km (ERA5-Land grid). Not site microclimate. Not for engineering design values.</div>
             <div style="margin-top:3px;">Class breaks are display classes, not risk scores. 50-year values are model estimates with wide uncertainty.</div>
             <div style="margin-top:3px;">Never combine with water or energy risk scores.</div>
           </div>
 
-          <div class="legend-source-text" style="margin-top:6px; font-size:9.5px; color:#64748b;">
+          <div class="legend-source-text" style="margin-top:6px; font-size:9.5px; color:#64748b; word-break:break-word; line-height:1.3;">
             Weather data by Open-Meteo.com (ERA5-Land, ECMWF, CC BY 4.0). IMD 1° gridded and NASA POWER MERRA-2 used as cross-checks.
           </div>
         </div>

@@ -980,12 +980,14 @@ body:has(#map-view.active) footer.site-footer {
   z-index: 700 !important;
 }
 
-/* Restrict text wrapping and max-width to .energy-tooltip only so groundwater and marker tooltips remain unchanged */
-.leaflet-custom-tooltip.energy-tooltip {
-  max-width: 300px !important;
+/* Restrict text wrapping and max-width to .energy-tooltip and .climate-tooltip so groundwater and marker tooltips remain unchanged */
+.leaflet-custom-tooltip.energy-tooltip,
+.leaflet-custom-tooltip.climate-tooltip {
+  max-width: 320px !important;
   white-space: normal !important;
   word-wrap: break-word !important;
   overflow-wrap: break-word !important;
+  line-height: 1.4 !important;
 }
 
 .leaflet-tooltip:before,
@@ -2131,25 +2133,55 @@ footer.site-footer {
   scrollbar-width: thin;
 }
 
+#climate-legend-card {
+  width: 310px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+#climate-legend-card .legend-title {
+  white-space: normal;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+#climate-legend-card .legend-title > div:first-child {
+  flex: 1 1 auto;
+  line-height: 1.35;
+}
+
 #climate-legend-card .legend-body {
   max-height: calc(100vh - 280px);
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
+  word-break: break-word;
+  box-sizing: border-box;
 }
 
 .legend-scale-climate {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   margin: 6px 0 8px 0;
 }
 
 .climate-legend-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-size: 11px;
   color: var(--ink);
+  line-height: 1.35;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.climate-legend-item > span:last-child {
+  flex: 1 1 auto;
 }
 
 .climate-swatch {

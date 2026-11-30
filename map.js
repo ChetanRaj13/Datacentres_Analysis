@@ -171,17 +171,32 @@
           layer.on({
             mouseover: function (e) {
               const l = e.target;
-              // Keep border color '#ffffff' to prevent dark double-line artifacts with adjacent polygons
-              l.setStyle({
-                weight: 1.6,
-                color: '#ffffff',
-                fillOpacity: 0.92
-              });
+              if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+                // In Climate mode, elevate fill opacity while preserving any coastal dashed border style
+                l.setStyle({
+                  weight: 2.2,
+                  fillOpacity: 0.96
+                });
+              } else {
+                // Keep border color '#ffffff' to prevent dark double-line artifacts with adjacent polygons
+                l.setStyle({
+                  weight: 1.6,
+                  color: '#ffffff',
+                  fillOpacity: 0.92
+                });
+              }
             },
             mouseout: function (e) {
-              self.districtsLayer.resetStyle(e.target);
-              if (e.target && e.target.closeTooltip) {
-                e.target.closeTooltip();
+              const l = e.target;
+              if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+                l.setStyle(window.ClimateLayer.getFeatureStyle(l.feature));
+              } else if (window.EnergyLayer && window.EnergyLayer.isEnergyActive) {
+                l.setStyle(window.EnergyLayer.getFeatureStyle(l.feature));
+              } else {
+                self.districtsLayer.resetStyle(l);
+              }
+              if (l && l.closeTooltip) {
+                l.closeTooltip();
               }
             },
             click: function (e) {
