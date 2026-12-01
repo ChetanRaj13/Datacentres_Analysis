@@ -51,6 +51,7 @@
     districtsLayer: null,
     geojsonData: null,
     climateData: null,
+    allIndiaData: null,
     metadata: null,
     activeOption: 1, // 1: Temp 50-yr, 2: Wet-bulb 50-yr, 3: Days >= 40 °C
     isClimateActive: false,
@@ -109,7 +110,7 @@
       }
     },
 
-    // Load climate_districts.json with offline file:// fallback
+    // Load climate_districts.json and climate_all_india.json with offline file:// fallback
     loadData: async function () {
       try {
         const res = await fetch('climate_districts.json');
@@ -127,6 +128,20 @@
           console.log('[ClimateLayer] Loaded climate data from local data_bundle.js fallback');
         } else {
           console.error('[ClimateLayer] No climate data available');
+        }
+      }
+
+      try {
+        const resAll = await fetch('climate_all_india.json');
+        if (!resAll.ok) throw new Error(`HTTP ${resAll.status}`);
+        const allData = await resAll.json();
+        this.allIndiaData = allData.districts || allData;
+        console.log('[ClimateLayer] Loaded climate_all_india.json via fetch():', Object.keys(this.allIndiaData).length, 'non-hosting districts');
+      } catch (err) {
+        if (window.DATA_BUNDLE && window.DATA_BUNDLE.climateAllIndiaData) {
+          const bAll = window.DATA_BUNDLE.climateAllIndiaData;
+          this.allIndiaData = bAll.districts || bAll;
+          console.log('[ClimateLayer] Loaded all-India IMD fallback from data_bundle.js');
         }
       }
     },
@@ -178,6 +193,13 @@
       const dClean = (rawDistrict || '').toLowerCase().trim();
       const exact = records.find(r => (r.district || '').toLowerCase().trim() === dClean);
       return exact || records[0];
+    },
+
+    // Lookup IMD 1.0° climate record for non-hosting districts
+    getNonHostingRecord: function (rawDistrict, rawState) {
+      if (!this.allIndiaData) return null;
+      const key = `${(rawState || '').toLowerCase().trim()}|${(rawDistrict || '').toLowerCase().trim()}`;
+      return this.allIndiaData[key] || null;
     },
 
     // Setup UI Controls & Event Listeners
@@ -307,7 +329,24 @@
       const records = this.getDistrictRecords(p.district, p.state);
 
       if (records.length === 0) {
-        // Outside hosting districts: Clean neutral grey matching legend swatch
+        // Non-hosting districts: Color all 616 districts for Temperature (Opt 1) & Days >= 40°C (Opt 3) via IMD 1.0° grid
+        if (this.activeOption === 1 || this.activeOption === 3) {
+          const nonHost = this.getNonHostingRecord(p.district, p.state);
+          if (nonHost) {
+            const nhVal = this.activeOption === 1
+              ? nonHost.temp_rl50_bayesian_median_C
+              : nonHost.mean_days_ge_40C_1991_2020;
+            const nhColor = this.getValueColor(nhVal);
+            return {
+              fillColor: nhColor,
+              weight: 0.7,
+              opacity: 0.85,
+              color: '#ffffff',
+              fillOpacity: 0.76
+            };
+          }
+        }
+        // Option 2 (Wet-bulb) or missing fallback: Clean neutral grey
         return {
           fillColor: '#e2e8f0',
           weight: 0.6,
@@ -482,6 +521,63 @@
       const records = this.getDistrictRecords(props.district, props.state);
 
       if (records.length === 0) {
+        const nh = this.getNonHostingRecord(props.district, props.state);
+        if (nh) {
+          const tMed = nh.temp_rl50_bayesian_median_C;
+          const tP05 = nh.temp_rl50_bayesian_p05_C;
+          const tP95 = nh.temp_rl50_bayesian_p95_C;
+          const tW = nh.temp_rl50_bayesian_width_C;
+          const d40 = nh.mean_days_ge_40C_1991_2020;
+          const tAnn = nh.mean_annual_max_temp_1991_2020_C;
+          const tr = nh.temp_trend_degC_per_decade;
+
+          let optHtml = '';
+          if (this.activeOption === 1) {
+            optHtml = `
+              <div style="margin:4px 0; font-size:12px; font-weight:700; color:#9a3412;">
+                50-Yr Extreme: ${tMed.toFixed(2)} [${tP05.toFixed(2)}, ${tP95.toFixed(2)}] °C
+                <span style="font-size:10px; font-weight:500; color:#64748b;">(width: ${tW.toFixed(2)} °C)</span>
+              </div>
+              <div style="font-size:11px; color:#334155; line-height:1.4;">
+                <div>Mean Annual Max (1991–2020): <strong>${tAnn.toFixed(2)} °C</strong></div>
+                <div>Trend: <strong>${tr >= 0 ? '+' : ''}${tr.toFixed(2)} °C/decade</strong></div>
+                <div>Mean days ≥ 40 °C: <strong>${d40.toFixed(1)} days/yr</strong></div>
+              </div>
+            `;
+          } else if (this.activeOption === 2) {
+            optHtml = `
+              <div style="margin-top:6px; font-size:11px; color:#475569; font-style:italic;">
+                Wet-bulb not assessed for this non-hosting district (IMD 1.0° grid is temperature-only).
+              </div>
+              <div style="margin-top:4px; font-size:11px; color:#334155;">
+                IMD 1° Tmax 50-Yr Extreme: <strong>${tMed.toFixed(2)} [${tP05.toFixed(2)}, ${tP95.toFixed(2)}] °C</strong>
+              </div>
+            `;
+          } else {
+            optHtml = `
+              <div style="margin:4px 0; font-size:12px; font-weight:700; color:#854d0e;">
+                Days ≥ 40 °C (1991–2020 mean): ${d40.toFixed(1)} days/year
+              </div>
+              <div style="font-size:11px; color:#334155; line-height:1.4;">
+                <div>50-Yr Tmax Extreme: <strong>${tMed.toFixed(2)} °C</strong></div>
+                <div>Mean Annual Max (1991–2020): <strong>${tAnn.toFixed(2)} °C</strong></div>
+              </div>
+            `;
+          }
+
+          return `
+            <div style="font-family:'Inter', sans-serif; min-width:220px; max-width:320px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word; line-height:1.4;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                <strong style="font-size:13px; font-family:'Bricolage Grotesque', sans-serif;">${props.district}</strong>
+                <span style="font-size:9.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:1px 5px; white-space:nowrap;">IMD 1° (~100 km)</span>
+              </div>
+              <div style="font-size:11px; color:#64748b;">${props.state}</div>
+              ${optHtml}
+              <div style="margin-top:5px; font-size:10px; color:#64748b;">Non-hosting district · IMD 1.0° daily Tmax (1951–2025)</div>
+            </div>
+          `;
+        }
+
         return `
           <div style="font-family:'Inter', sans-serif; min-width:180px; max-width:320px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word; line-height:1.4;">
             <strong style="font-size:13px; font-family:'Bricolage Grotesque', sans-serif;">${props.district}</strong>
@@ -748,9 +844,15 @@
                        this.activeOption === 2 ? 'Wet-Bulb Extreme (50-Yr Return Level)' :
                        'Days ≥ 40 °C (1991–2020 Mean)';
 
-      const optSubtitle = (this.activeOption === 1 || this.activeOption === 2)
-        ? 'Non-stationary Bayesian GEV posterior median (°C, reference year 2026). 90% credible interval [p05, p95] is reported on hover. Covers all 29 assessed hosting districts (27 polygons).'
-        : 'Mean annual days per year, 1991–2020 baseline. Covers all 29 assessed hosting districts (27 polygons).';
+      const optSubtitle = this.activeOption === 1
+        ? 'Non-stationary Bayesian GEV posterior median (°C, ref year 2026). All 643 districts coloured: 29 hosting districts via ERA5-Land (~10 km), 616 non-hosting via IMD 1.0° (~100 km).'
+        : this.activeOption === 2
+        ? 'Non-stationary Bayesian GEV posterior median (°C, ref year 2026). Covers 29 ERA5-Land hosting districts (27 polygons); IMD 1.0° lacks humidity.'
+        : 'Mean annual days per year ≥ 40 °C (1991–2020). All 643 districts coloured: 29 hosting districts via ERA5-Land (~10 km), 616 non-hosting via IMD 1.0° (~100 km).';
+
+      const notAssessedLabel = this.activeOption === 2
+        ? 'Wet-bulb not assessed (616 non-hosting districts; IMD 1.0° temperature-only)'
+        : 'Unmapped / No data (2 district-less DCs on centroid fallback)';
 
       const counts = this.getCategoryCounts();
       const showCounts = !window.MapView || window.MapView.showCategoryCounts !== false;
@@ -801,7 +903,7 @@
             </div>
             <div class="climate-legend-item">
               <span class="climate-swatch" style="background:#e2e8f0;"></span>
-              <span>Not assessed (616 non-hosting districts / unmapped sites)</span>
+              <span>${notAssessedLabel}</span>
               ${this.formatCountBadge(counts.notAssessed)}
             </div>
           </div>
@@ -895,6 +997,28 @@
       const records = this.getDistrictRecords(props.district, props.state);
 
       if (records.length === 0) {
+        const nh = this.getNonHostingRecord(props.district, props.state);
+        if (nh) {
+          title.textContent = props.district;
+          subtitle.textContent = `${props.state} · IMD 1.0° Gridded Context (~100 km, 1951–2025)`;
+          const tr = nh.temp_trend_degC_per_decade;
+          content.innerHTML = `
+            <div style="background:var(--surface-bone); padding:14px; border-radius:var(--radius-md); font-size:12px; color:#334155; margin-top:10px; line-height:1.5;">
+              <div style="font-weight:700; color:#9a3412; font-size:13px; margin-bottom:6px;">
+                50-Yr Extreme Temperature: ${nh.temp_rl50_bayesian_median_C.toFixed(2)} [${nh.temp_rl50_bayesian_p05_C.toFixed(2)}, ${nh.temp_rl50_bayesian_p95_C.toFixed(2)}] °C
+              </div>
+              <div>Mean Annual Max (1991–2020): <strong>${nh.mean_annual_max_temp_1991_2020_C.toFixed(2)} °C</strong></div>
+              <div>Decadal Trend (1951–2025): <strong>${tr >= 0 ? '+' : ''}${tr.toFixed(2)} °C/decade</strong> [${nh.temp_trend_p05.toFixed(2)}, ${nh.temp_trend_p95.toFixed(2)}]</div>
+              <div>Mean Days ≥ 40 °C (1991–2020): <strong>${nh.mean_days_ge_40C_1991_2020.toFixed(1)} days/year</strong></div>
+              <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:11px; color:#64748b;">
+                <strong>Non-hosting district:</strong> Values derived from India Meteorological Department (IMD) 1.0° daily gridded Tmax (~100 km grid cell at ${nh.imd_grid_lat}°N, ${nh.imd_grid_lon}°E). Wet-bulb is not assessed because IMD 1.0° is temperature-only. Fit: ${nh.fit_status} (R-hat ${nh.bayesian_rhat_max.toFixed(4)}).
+              </div>
+            </div>
+          `;
+          panel.classList.add('open');
+          return;
+        }
+
         title.textContent = props.district;
         subtitle.textContent = `${props.state} · Outside Hosting Districts`;
         content.innerHTML = `
