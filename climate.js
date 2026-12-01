@@ -307,13 +307,13 @@
       const records = this.getDistrictRecords(p.district, p.state);
 
       if (records.length === 0) {
-        // Outside hosting districts: Light muted grey base
+        // Outside hosting districts: Clean neutral grey matching legend swatch
         return {
-          fillColor: '#f1f5f9',
-          weight: 0.5,
-          opacity: 0.7,
+          fillColor: '#e2e8f0',
+          weight: 0.6,
+          opacity: 0.75,
           color: '#cbd5e1',
-          fillOpacity: 0.40
+          fillOpacity: 0.45
         };
       }
 
@@ -652,6 +652,71 @@
       `;
     },
 
+    // Compute data centre counts for each Climate legend class and caveat flag
+    getCategoryCounts: function () {
+      const list = (window.MapView && window.MapView.getFilteredFacilities)
+        ? window.MapView.getFilteredFacilities()
+        : (window.MapView && window.MapView.facilitiesData) || [];
+
+      const scale = this.activeOption === 1 ? BREAKS.opt1 :
+                    this.activeOption === 2 ? BREAKS.opt2 : BREAKS.opt3;
+      const bins = scale.map(() => 0);
+      let notAssessed = 0;
+      let fitCaveat = 0;
+      let coastal = 0;
+      let shared = 0;
+
+      list.forEach(dc => {
+        const rawDist = (dc.district || '').trim();
+        if (!rawDist) {
+          notAssessed++;
+          return;
+        }
+        const recs = this.getDistrictRecords(rawDist, dc.state);
+        if (!recs || recs.length === 0) {
+          notAssessed++;
+          return;
+        }
+        const primary = this.getPrimaryRecord(rawDist, dc.state) || recs[0];
+        let val = null;
+        if (this.activeOption === 1) val = primary.temp_rl50_bayesian_median_C;
+        else if (this.activeOption === 2) val = primary.wetbulb_rl50_bayesian_median_C;
+        else val = primary.mean_days_ge_40C_1991_2020;
+
+        if (val === null || val === undefined || isNaN(val)) {
+          notAssessed++;
+        } else {
+          let placed = false;
+          for (let i = 0; i < scale.length; i++) {
+            if (val <= scale[i].max) {
+              bins[i]++;
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) bins[bins.length - 1]++;
+        }
+
+        if (primary.fit_status === 'MARGINAL' || primary.fit_status === 'CONVERGED_POOR_FIT') fitCaveat++;
+        if (primary.land_fraction !== null && primary.land_fraction < 0.95) coastal++;
+        const dLow = rawDist.toLowerCase();
+        if (dLow === 'kanchipuram' || dLow === 'chengalpattu' || dLow === 'visakhapatnam' || dLow === 'anakapalli') {
+          shared++;
+        }
+      });
+
+      return { bins, notAssessed, fitCaveat, coastal, shared };
+    },
+
+    // Format DC count badge HTML respecting global showCategoryCounts toggle
+    formatCountBadge: function (n) {
+      const show = !window.MapView || window.MapView.showCategoryCounts !== false;
+      const cls = ['legend-dc-badge'];
+      if (n === 0) cls.push('is-zero');
+      if (!show) cls.push('is-hidden');
+      return `<span class="${cls.join(' ')}">${n} ${n === 1 ? 'DC' : 'DCs'}</span>`;
+    },
+
     // Render Climate Legend
     renderClimateLegend: function () {
       let legendContainer = document.getElementById('climate-legend-container');
@@ -684,13 +749,23 @@
                        'Days ≥ 40 °C (1991–2020 Mean)';
 
       const optSubtitle = (this.activeOption === 1 || this.activeOption === 2)
-        ? 'Non-stationary Bayesian GEV posterior median (°C, reference year 2026). 90% credible interval [p05, p95] is reported on hover.'
-        : 'Mean annual days per year, 1991–2020 baseline.';
+        ? 'Non-stationary Bayesian GEV posterior median (°C, reference year 2026). 90% credible interval [p05, p95] is reported on hover. Covers all 29 assessed hosting districts (27 polygons).'
+        : 'Mean annual days per year, 1991–2020 baseline. Covers all 29 assessed hosting districts (27 polygons).';
 
-      const scaleItemsHtml = activeScale.map(item => `
+      const counts = this.getCategoryCounts();
+      const showCounts = !window.MapView || window.MapView.showCategoryCounts !== false;
+      const countBarHtml = `
+        <div class="legend-count-bar">
+          <span>Data centre count by class</span>
+          <button type="button" class="legend-count-toggle ${showCounts ? 'active' : ''}" data-count-toggle="climate" aria-pressed="${showCounts ? 'true' : 'false'}">DC counts: ${showCounts ? 'ON' : 'OFF'}</button>
+        </div>
+      `;
+
+      const scaleItemsHtml = activeScale.map((item, idx) => `
         <div class="climate-legend-item">
           <span class="climate-swatch" style="background:${item.color};"></span>
           <span>${item.label}</span>
+          ${this.formatCountBadge(counts.bins[idx])}
         </div>
       `).join('');
 
@@ -706,24 +781,28 @@
         </div>
         <div class="legend-body">
           <div class="legend-subtitle" style="word-break:break-word; line-height:1.35;">${optSubtitle}</div>
-          
+          ${countBarHtml}
           <div class="legend-scale-climate">
             ${scaleItemsHtml}
             <div class="climate-legend-item">
               <span class="climate-swatch swatch-fit-hatch"></span>
               <span>Fit caveat (R-hat > 1.01 or poor QQ fit; see hover card)</span>
+              ${this.formatCountBadge(counts.fitCaveat)}
             </div>
             <div class="climate-legend-item">
               <span class="climate-swatch swatch-coastal-dotted"></span>
               <span>Coastal cell with water fraction (land fraction < 95%)</span>
+              ${this.formatCountBadge(counts.coastal)}
             </div>
             <div class="climate-legend-item">
               <span class="climate-swatch swatch-shared-boundary"></span>
               <span>Shared 2011 boundary: two hosting districts in one polygon (Kanchipuram + Chengalpattu; Visakhapatnam + Anakapalli). Fill shows the parent district; the card shows both.</span>
+              ${this.formatCountBadge(counts.shared)}
             </div>
             <div class="climate-legend-item">
-              <span class="climate-swatch" style="background:#cbd5e1;"></span>
-              <span>Not assessed (outside hosting districts)</span>
+              <span class="climate-swatch" style="background:#e2e8f0;"></span>
+              <span>Not assessed (616 non-hosting districts / unmapped sites)</span>
+              ${this.formatCountBadge(counts.notAssessed)}
             </div>
           </div>
 
@@ -745,6 +824,17 @@
         infoBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           this.showInfoModal();
+        });
+      }
+
+      // Legend Category Counts Toggle
+      const climateCountToggle = legendCard.querySelector('[data-count-toggle="climate"]');
+      if (climateCountToggle) {
+        climateCountToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.MapView && window.MapView.toggleCategoryCounts) {
+            window.MapView.toggleCategoryCounts();
+          }
         });
       }
     },

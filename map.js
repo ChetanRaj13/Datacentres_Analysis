@@ -17,6 +17,7 @@
     currentStateFilter: 'all',
     currentGWFilter: 'all',
     searchQuery: '',
+    showCategoryCounts: true,
 
     // Initialize Map View
     init: function (geojsonData, facilitiesData) {
@@ -374,6 +375,82 @@
       });
     },
 
+    // Return facilities matching all currently active map filters
+    getFilteredFacilities: function () {
+      const self = this;
+      return (this.facilitiesData || []).filter(dc => {
+        if (self.searchQuery) {
+          const q = self.searchQuery.toLowerCase();
+          const matchName = (dc.facility_name || '').toLowerCase().includes(q);
+          const matchOp = (dc.operator || '').toLowerCase().includes(q);
+          const matchDist = (dc.district || '').toLowerCase().includes(q);
+          const matchState = (dc.state || '').toLowerCase().includes(q);
+          if (!matchName && !matchOp && !matchDist && !matchState) return false;
+        }
+        if (self.currentStateFilter !== 'all' && dc.state !== self.currentStateFilter) {
+          return false;
+        }
+        if (self.currentTierFilter === 'verified' && dc.is_centroid_fallback) {
+          return false;
+        }
+        if (self.currentTierFilter === 'fallback' && !dc.is_centroid_fallback) {
+          return false;
+        }
+        if (self.currentGWFilter !== 'all') {
+          const distProps = self.getDistrictProperties(dc.state, dc.district);
+          const dcCat = dc.gw_category || (distProps ? distProps.category : null);
+          if (!dcCat || dcCat !== self.currentGWFilter) {
+            return false;
+          }
+        }
+        return true;
+      });
+    },
+
+    // Toggle category data centre counts across all layer legends
+    toggleCategoryCounts: function () {
+      this.showCategoryCounts = !this.showCategoryCounts;
+      document.querySelectorAll('.legend-count-toggle').forEach(btn => {
+        btn.classList.toggle('active', this.showCategoryCounts);
+        btn.setAttribute('aria-pressed', this.showCategoryCounts ? 'true' : 'false');
+        btn.textContent = this.showCategoryCounts ? 'DC counts: ON' : 'DC counts: OFF';
+      });
+      this.updateGroundwaterLegendCounts(this.getFilteredFacilities());
+      if (window.EnergyLayer && window.EnergyLayer.isEnergyActive) {
+        window.EnergyLayer.renderEnergyLegend();
+      }
+      if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+        window.ClimateLayer.renderClimateLegend();
+      }
+    },
+
+    // Update Groundwater legend count badges
+    updateGroundwaterLegendCounts: function (filtered) {
+      const list = Array.isArray(filtered) ? filtered : this.getFilteredFacilities();
+      const counts = {
+        over_exploited: 0,
+        critical: 0,
+        semi_critical: 0,
+        safe: 0,
+        unassessed: 0
+      };
+      list.forEach(dc => {
+        const distProps = this.getDistrictProperties(dc.state, dc.district);
+        const cat = dc.gw_category || (distProps ? distProps.category : 'unassessed') || 'unassessed';
+        if (counts.hasOwnProperty(cat)) counts[cat]++;
+        else counts.unassessed++;
+      });
+
+      Object.keys(counts).forEach(k => {
+        const badge = document.querySelector(`[data-gw-badge="${k}"]`);
+        if (!badge) return;
+        const n = counts[k];
+        badge.textContent = `${n} ${n === 1 ? 'DC' : 'DCs'}`;
+        badge.classList.toggle('is-zero', n === 0);
+        badge.classList.toggle('is-hidden', !this.showCategoryCounts);
+      });
+    },
+
     // Render Data Centre Markers
     renderMarkers: function () {
       if (!this.markersLayer) return;
@@ -383,41 +460,7 @@
       let visibleCount = 0;
 
       // Filter facilities
-      const filtered = this.facilitiesData.filter(dc => {
-        // 1. Search Query
-        if (self.searchQuery) {
-          const q = self.searchQuery.toLowerCase();
-          const matchName = (dc.facility_name || '').toLowerCase().includes(q);
-          const matchOp = (dc.operator || '').toLowerCase().includes(q);
-          const matchDist = (dc.district || '').toLowerCase().includes(q);
-          const matchState = (dc.state || '').toLowerCase().includes(q);
-          if (!matchName && !matchOp && !matchDist && !matchState) return false;
-        }
-
-        // 2. State Filter
-        if (self.currentStateFilter !== 'all' && dc.state !== self.currentStateFilter) {
-          return false;
-        }
-
-        // 3. Precision Tier Filter
-        if (self.currentTierFilter === 'verified' && dc.is_centroid_fallback) {
-          return false;
-        }
-        if (self.currentTierFilter === 'fallback' && !dc.is_centroid_fallback) {
-          return false;
-        }
-
-        // 4. Groundwater Category Filter
-        if (self.currentGWFilter !== 'all') {
-          const distProps = self.getDistrictProperties(dc.state, dc.district);
-          const dcCat = dc.gw_category || (distProps ? distProps.category : null);
-          if (!dcCat || dcCat !== self.currentGWFilter) {
-            return false;
-          }
-        }
-
-        return true;
-      });
+      const filtered = this.getFilteredFacilities();
 
       filtered.forEach(dc => {
         if (dc.lat === null || dc.lng === null || dc.lat === undefined || dc.lng === undefined) {
@@ -467,6 +510,15 @@
       const headerCountEl = document.getElementById('header-map-count');
       if (headerCountEl) {
         headerCountEl.textContent = visibleCount;
+      }
+
+      // Sync category counts in active layer legend
+      this.updateGroundwaterLegendCounts(filtered);
+      if (window.EnergyLayer && window.EnergyLayer.isEnergyActive) {
+        window.EnergyLayer.renderEnergyLegend();
+      }
+      if (window.ClimateLayer && window.ClimateLayer.isClimateActive) {
+        window.ClimateLayer.renderClimateLegend();
       }
     },
 
@@ -882,6 +934,15 @@
 
           self.renderMarkers();
           self.updateChoroplethFilter();
+        });
+      }
+
+      // Legend Category Counts Toggle (Groundwater)
+      const gwCountToggle = document.querySelector('[data-count-toggle="gw"]');
+      if (gwCountToggle) {
+        gwCountToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          self.toggleCategoryCounts();
         });
       }
     }

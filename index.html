@@ -227,31 +227,40 @@
           </div>
           <div class="legend-body">
             <div class="legend-subtitle">Extraction as % of annual recharge (CGWB 2025)</div>
+            <div class="legend-count-bar">
+              <span>Data centre count by band</span>
+              <button type="button" class="legend-count-toggle active" data-count-toggle="gw" aria-pressed="true">DC counts: ON</button>
+            </div>
             <div class="legend-scale-gw">
               <div class="gw-legend-item">
                 <span class="gw-color-swatch" style="background: var(--gw-overexploited);"></span>
                 <span>Over-exploited</span>
                 <span class="gw-legend-threshold">&gt; 100%</span>
+                <span class="legend-dc-badge" data-gw-badge="over_exploited">33 DCs</span>
               </div>
               <div class="gw-legend-item">
                 <span class="gw-color-swatch" style="background: var(--gw-critical);"></span>
                 <span>Critical</span>
                 <span class="gw-legend-threshold">90 – 100%</span>
+                <span class="legend-dc-badge is-zero" data-gw-badge="critical">0 DCs</span>
               </div>
               <div class="gw-legend-item">
                 <span class="gw-color-swatch" style="background: var(--gw-semi);"></span>
                 <span>Semi-critical</span>
                 <span class="gw-legend-threshold">70 – 90%</span>
+                <span class="legend-dc-badge" data-gw-badge="semi_critical">9 DCs</span>
               </div>
               <div class="gw-legend-item">
                 <span class="gw-color-swatch" style="background: var(--gw-safe);"></span>
                 <span>Safe</span>
                 <span class="gw-legend-threshold">&lt; 70%</span>
+                <span class="legend-dc-badge" data-gw-badge="safe">76 DCs</span>
               </div>
               <div class="gw-legend-item">
                 <span class="gw-color-swatch" style="background: #cbd5e1;"></span>
                 <span>Hilly / Unassessed</span>
                 <span class="gw-legend-threshold">—</span>
+                <span class="legend-dc-badge is-zero" data-gw-badge="unassessed">0 DCs</span>
               </div>
             </div>
           </div>

@@ -785,6 +785,106 @@
       `;
     },
 
+    // Compute data centre facility counts for each category of the active Energy option
+    getCategoryCounts: function () {
+      const list = (window.MapView && window.MapView.getFilteredFacilities)
+        ? window.MapView.getFilteredFacilities()
+        : (window.MapView && window.MapView.facilitiesData) || [];
+
+      const opt = this.activeOption;
+      if (opt === 1) {
+        const c = { b5: 0, b4: 0, b3: 0, b2: 0, b1: 0, na: 0 };
+        list.forEach(dc => {
+          const resolved = this.resolveStateName(dc.state);
+          const st = this.getStateRecord(dc.state);
+          if (EXCLUDED_ENTITIES.includes(resolved) || !st || typeof st.peak_demand_MW !== 'number') c.na++;
+          else if (st.peak_demand_MW < 2000) c.b1++;
+          else if (st.peak_demand_MW < 6000) c.b2++;
+          else if (st.peak_demand_MW < 15000) c.b3++;
+          else if (st.peak_demand_MW < 25000) c.b4++;
+          else c.b5++;
+        });
+        return c;
+      }
+      if (opt === 2) {
+        const c = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, na: 0 };
+        list.forEach(dc => {
+          const resolved = this.resolveStateName(dc.state);
+          const st = this.getStateRecord(dc.state);
+          if (EXCLUDED_ENTITIES.includes(resolved) || !st) c.na++;
+          else if (st.supply_score >= 1 && st.supply_score <= 5) c[`s${st.supply_score}`]++;
+          else c.na++;
+        });
+        return c;
+      }
+      if (opt === 3) {
+        const c = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, na: 0 };
+        list.forEach(dc => {
+          const resolved = this.resolveStateName(dc.state);
+          const st = this.getStateRecord(dc.state);
+          if (EXCLUDED_ENTITIES.includes(resolved) || !st) c.na++;
+          else {
+            const sc = st.supply_score_total_nameplate;
+            if (sc >= 1 && sc <= 5) c[`s${sc}`]++;
+            else c.na++;
+          }
+        });
+        return c;
+      }
+      if (opt === 4) {
+        const c = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, priv: 0, no_score: 0, na: 0 };
+        list.forEach(dc => {
+          const resolved = this.resolveStateName(dc.state);
+          const st = this.getStateRecord(dc.state);
+          if (EXCLUDED_ENTITIES.includes(resolved) || !st) c.na++;
+          else if (resolved === 'Delhi' || resolved === 'Odisha') c.priv++;
+          else if (st.discom_score >= 1 && st.discom_score <= 5) c[`s${st.discom_score}`]++;
+          else c.no_score++;
+        });
+        return c;
+      }
+      // Option 5
+      const c = { p1: 0, p2: 0, p3: 0, p4: 0, p5: 0, no_rec: 0, na: 0 };
+      const isIt = (this.activeOption5Basis === 'it');
+      list.forEach(dc => {
+        const resolved = this.resolveStateName(dc.state);
+        const st = this.getStateRecord(dc.state);
+        const isDcState = st && (st.data_centre_state === 'Yes' || (typeof st.dc_facility_count === 'number' && st.dc_facility_count > 0));
+        if (EXCLUDED_ENTITIES.includes(resolved) || !st || !isDcState) {
+          c.na++;
+          return;
+        }
+        const bCount = isIt ? parseInt(st.dc_facility_count_it_basis, 10) : parseInt(st.dc_facility_count_facility_basis, 10);
+        if (bCount === 0) {
+          c.no_rec++;
+          return;
+        }
+        const plannedMw = isIt ? st.dc_planned_it_mw : st.dc_planned_facility_mw_net;
+        if (typeof plannedMw === 'number' && plannedMw === 0) {
+          c.p1++;
+          return;
+        }
+        const rawPct = isIt ? st.dc_planned_it_pct_of_state_peak : st.dc_planned_facility_net_pct_of_state_peak;
+        const pct = typeof rawPct === 'number' ? rawPct : parseFloat(rawPct);
+        if (isNaN(pct) || pct < 1.0) c.p1++;
+        else if (pct < 3.0) c.p2++;
+        else if (pct < 10.0) c.p3++;
+        else if (pct < 20.0) c.p4++;
+        else c.p5++;
+      });
+      return c;
+    },
+
+    // Format DC count badge HTML respecting global showCategoryCounts toggle
+    formatCountBadge: function (n, extraLabel) {
+      const show = !window.MapView || window.MapView.showCategoryCounts !== false;
+      const cls = ['legend-dc-badge'];
+      if (n === 0) cls.push('is-zero');
+      if (!show) cls.push('is-hidden');
+      const txt = extraLabel ? `${n} ${extraLabel}` : `${n} ${n === 1 ? 'DC' : 'DCs'}`;
+      return `<span class="${cls.join(' ')}">${txt}</span>`;
+    },
+
     // Render Dynamic Legend for Energy View
     renderEnergyLegend: function () {
       // FIX Issue 1: ensure the right-side container exists (created once, persists)
@@ -819,6 +919,15 @@
       }
       legendCard.style.display = 'block';
 
+      const counts = this.getCategoryCounts();
+      const showCounts = !window.MapView || window.MapView.showCategoryCounts !== false;
+      const countBarHtml = `
+        <div class="legend-count-bar">
+          <span>Data centre count by band</span>
+          <button type="button" class="legend-count-toggle ${showCounts ? 'active' : ''}" data-count-toggle="energy" aria-pressed="${showCounts ? 'true' : 'false'}">DC counts: ${showCounts ? 'ON' : 'OFF'}</button>
+        </div>
+      `;
+
       let legendBodyHtml = '';
 
       if (this.activeOption === 1) {
@@ -834,14 +943,14 @@
           <div class="legend-body">
             <div class="legend-subtitle">State peak electrical load, Apr 2025 to Feb 2026 (CEA)</div>
             <p class="legend-caption-text">Instantaneous peak power demand recorded across transmission grids.</p>
-            
+            ${countBarHtml}
             <div class="legend-scale-energy">
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#1e1b4b;"></span><span>&gt; 25,000 MW</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#1d4ed8;"></span><span>15,000 &ndash; 25,000 MW</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3b82f6;"></span><span>6,000 &ndash; 15,000 MW</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#93c5fd;"></span><span>2,000 &ndash; 6,000 MW</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#dbeafe;"></span><span>&lt; 2,000 MW</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No data / Excluded</span></div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#1e1b4b;"></span><span>&gt; 25,000 MW</span>${this.formatCountBadge(counts.b5)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#1d4ed8;"></span><span>15,000 &ndash; 25,000 MW</span>${this.formatCountBadge(counts.b4)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3b82f6;"></span><span>6,000 &ndash; 15,000 MW</span>${this.formatCountBadge(counts.b3)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#93c5fd;"></span><span>2,000 &ndash; 6,000 MW</span>${this.formatCountBadge(counts.b2)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#dbeafe;"></span><span>&lt; 2,000 MW</span>${this.formatCountBadge(counts.b1)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No data / Excluded</span>${this.formatCountBadge(counts.na)}</div>
             </div>
 
             <div class="legend-caveat-note">Display classes only; no values altered [I].</div>
@@ -871,14 +980,14 @@
           <div class="legend-body">
             <div class="legend-subtitle">Firm capacity minus peak demand as % of peak (CEA Feb 2026)</div>
             <p class="legend-caption-text">Tests if thermal, hydro, and nuclear firm supply can meet peak demand without intermittent renewables.</p>
-            
+            ${countBarHtml}
             <div class="legend-scale-energy">
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#e0e7ff;"></span><span>Band 1 (&ge; +10%)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#a5b4fc;"></span><span>Band 2 (+3% to +10%)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#818cf8;"></span><span>Band 3 (&minus;3% to +3%)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#6366f1;"></span><span>Band 4 (&minus;10% to &minus;3%)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3730a3;"></span><span>Band 5 (&lt; &minus;10%)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No data / Excluded</span></div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#e0e7ff;"></span><span>Band 1 (&ge; +10%)</span>${this.formatCountBadge(counts.s1)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#a5b4fc;"></span><span>Band 2 (+3% to +10%)</span>${this.formatCountBadge(counts.s2)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#818cf8;"></span><span>Band 3 (&minus;3% to +3%)</span>${this.formatCountBadge(counts.s3)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#6366f1;"></span><span>Band 4 (&minus;10% to &minus;3%)</span>${this.formatCountBadge(counts.s4)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3730a3;"></span><span>Band 5 (&lt; &minus;10%)</span>${this.formatCountBadge(counts.s5)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No data / Excluded</span>${this.formatCountBadge(counts.na)}</div>
             </div>
 
             <div class="legend-caveat-note">Score bands are researcher-defined [I], not an official standard.</div>
@@ -908,14 +1017,14 @@
           <div class="legend-body">
             <div class="legend-subtitle">Total installed capacity minus peak demand as % of peak (CEA Feb 2026)</div>
             <p class="legend-caption-text">Instantaneous peak demand compared against total nameplate installed capacity including variable renewables (wind, solar, and biomass).</p>
-            
+            ${countBarHtml}
             <div class="legend-scale-energy">
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#fef3c7;"></span><span>Headroom &ge; +10%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#fcd34d;"></span><span>+3% to +10%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#f59e0b;"></span><span>&minus;3% to +3%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#b45309;"></span><span>&minus;10% to &minus;3%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#78350f;"></span><span>&lt; &minus;10%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>Excluded (DVC, A&amp;N, Lakshadweep)</span></div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#fef3c7;"></span><span>Headroom &ge; +10%</span>${this.formatCountBadge(counts.s1)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#fcd34d;"></span><span>+3% to +10%</span>${this.formatCountBadge(counts.s2)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#f59e0b;"></span><span>&minus;3% to +3%</span>${this.formatCountBadge(counts.s3)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#b45309;"></span><span>&minus;10% to &minus;3%</span>${this.formatCountBadge(counts.s4)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#78350f;"></span><span>&lt; &minus;10%</span>${this.formatCountBadge(counts.s5)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>Excluded (DVC, A&amp;N, Lakshadweep)</span>${this.formatCountBadge(counts.na)}</div>
             </div>
 
             <div class="legend-caveat-note">Upper bound: nameplate capacity incl. wind, solar and biomass; not firm supply [I]</div>
@@ -945,16 +1054,16 @@
           <div class="legend-body">
             <div class="legend-subtitle">PFC 14th Integrated Rating of Power Distribution Utilities (FY25)</div>
             <p class="legend-caption-text">Mean financial and operational score of state-owned electricity distribution companies.</p>
-            
+            ${countBarHtml}
             <div class="legend-scale-energy">
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cffafe;"></span><span>Score 1 (&ge; 85)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#67e8f9;"></span><span>Score 2 (65 &ndash; 85)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#06b6d4;"></span><span>Score 3 (50 &ndash; 65)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#0e7490;"></span><span>Score 4 (35 &ndash; 50)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#164e63;"></span><span>Score 5 (&lt; 35)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch swatch-hatched"></span><span>Private-DISCOM variant (not state-owned)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No state-owned DISCOM score (9 non-DC states)</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#94a3b8;"></span><span>Not applicable / excluded (A&amp;N, Lakshadweep, DVC)</span></div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cffafe;"></span><span>Score 1 (&ge; 85)</span>${this.formatCountBadge(counts.s1)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#67e8f9;"></span><span>Score 2 (65 &ndash; 85)</span>${this.formatCountBadge(counts.s2)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#06b6d4;"></span><span>Score 3 (50 &ndash; 65)</span>${this.formatCountBadge(counts.s3)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#0e7490;"></span><span>Score 4 (35 &ndash; 50)</span>${this.formatCountBadge(counts.s4)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#164e63;"></span><span>Score 5 (&lt; 35)</span>${this.formatCountBadge(counts.s5)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch swatch-hatched"></span><span>Private-DISCOM variant (not state-owned)</span>${this.formatCountBadge(counts.priv)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>No state-owned DISCOM score (9 non-DC states)</span>${this.formatCountBadge(counts.no_score)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#94a3b8;"></span><span>Not applicable / excluded (A&amp;N, Lakshadweep, DVC)</span>${this.formatCountBadge(counts.na)}</div>
             </div>
 
             <div class="legend-source-text">Source: Power Finance Corporation (PFC) 14th Integrated Rating, FY2024-25 [S].</div>
@@ -992,15 +1101,15 @@
           <div class="legend-body">
             <div class="legend-subtitle">${subtitleText}</div>
             <p class="legend-caption-text">Ratio of announced/planned data centre capacity to 2025-26 instantaneous peak electrical demand.</p>
-            
+            ${countBarHtml}
             <div class="legend-scale-energy">
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#f3e8ff;"></span><span>&lt; 1.0%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#d8b4fe;"></span><span>1.0% &ndash; 3.0%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#a855f7;"></span><span>3.0% &ndash; 10.0%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#7e22ce;"></span><span>10.0% &ndash; 20.0%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3b0764;"></span><span>&gt; 20.0%</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch swatch-no-records-hatched"></span><span>No records on this basis</span></div>
-              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>Not applicable</span></div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#f3e8ff;"></span><span>&lt; 1.0%</span>${this.formatCountBadge(counts.p1)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#d8b4fe;"></span><span>1.0% &ndash; 3.0%</span>${this.formatCountBadge(counts.p2)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#a855f7;"></span><span>3.0% &ndash; 10.0%</span>${this.formatCountBadge(counts.p3)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#7e22ce;"></span><span>10.0% &ndash; 20.0%</span>${this.formatCountBadge(counts.p4)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#3b0764;"></span><span>&gt; 20.0%</span>${this.formatCountBadge(counts.p5)}</div>
+              <div class="energy-legend-item"><span class="energy-swatch swatch-no-records-hatched"></span><span>No records on this basis</span>${this.formatCountBadge(counts.no_rec, counts.no_rec > 0 ? 'DCs (other basis)' : 'DCs')}</div>
+              <div class="energy-legend-item"><span class="energy-swatch" style="background:#cbd5e1;"></span><span>Not applicable</span>${this.formatCountBadge(counts.na)}</div>
             </div>
 
             <div class="legend-caveat-note">Planned includes announced projects; peak is 2025-26 actual; IT load is not grid draw; each site reports one basis, so neither view covers all sites; state-level only; ratio is an inference [I]. No city-peak ratios.</div>
@@ -1020,6 +1129,16 @@
       }
 
       legendCard.innerHTML = legendBodyHtml;
+
+      const energyCountToggle = legendCard.querySelector('[data-count-toggle="energy"]');
+      if (energyCountToggle) {
+        energyCountToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.MapView && window.MapView.toggleCategoryCounts) {
+            window.MapView.toggleCategoryCounts();
+          }
+        });
+      }
     }
   };
 
