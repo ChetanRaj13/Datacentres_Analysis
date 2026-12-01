@@ -329,24 +329,29 @@
       const records = this.getDistrictRecords(p.district, p.state);
 
       if (records.length === 0) {
-        // Non-hosting districts: Color all 616 districts for Temperature (Opt 1) & Days >= 40°C (Opt 3) via IMD 1.0° grid
-        if (this.activeOption === 1 || this.activeOption === 3) {
+        // Non-hosting districts: Color all 616 districts for all 3 options
+        // Opt 1 & 3 via IMD 1.0° grid, Opt 2 via NASA POWER MERRA-2 (~50 km)
+        if (this.activeOption === 1 || this.activeOption === 2 || this.activeOption === 3) {
           const nonHost = this.getNonHostingRecord(p.district, p.state);
           if (nonHost) {
             const nhVal = this.activeOption === 1
               ? nonHost.temp_rl50_bayesian_median_C
+              : this.activeOption === 2
+              ? nonHost.wetbulb_rl50_bayesian_median_C
               : nonHost.mean_days_ge_40C_1991_2020;
-            const nhColor = this.getValueColor(nhVal);
-            return {
-              fillColor: nhColor,
-              weight: 0.7,
-              opacity: 0.85,
-              color: '#ffffff',
-              fillOpacity: 0.76
-            };
+            if (nhVal != null && Number.isFinite(Number(nhVal))) {
+              const nhColor = this.getValueColor(Number(nhVal));
+              return {
+                fillColor: nhColor,
+                weight: 0.7,
+                opacity: 0.85,
+                color: '#ffffff',
+                fillOpacity: 0.76
+              };
+            }
           }
         }
-        // Option 2 (Wet-bulb) or missing fallback: Clean neutral grey
+        // Fallback if record missing: Clean neutral grey
         return {
           fillColor: '#e2e8f0',
           weight: 0.6,
@@ -545,14 +550,31 @@
               </div>
             `;
           } else if (this.activeOption === 2) {
-            optHtml = `
-              <div style="margin-top:6px; font-size:11px; color:#475569; font-style:italic;">
-                Wet-bulb not assessed for this non-hosting district (IMD 1.0° grid is temperature-only).
-              </div>
-              <div style="margin-top:4px; font-size:11px; color:#334155;">
-                IMD 1° Tmax 50-Yr Extreme: <strong>${tMed.toFixed(2)} [${tP05.toFixed(2)}, ${tP95.toFixed(2)}] °C</strong>
-              </div>
-            `;
+            const wMed = nh.wetbulb_rl50_bayesian_median_C;
+            const wP05 = nh.wetbulb_rl50_bayesian_p05_C;
+            const wP95 = nh.wetbulb_rl50_bayesian_p95_C;
+            const wW = nh.wetbulb_rl50_bayesian_width_C;
+            const wAnn = nh.mean_annual_max_wetbulb_1991_2020_C;
+            const wTr = nh.wetbulb_trend_degC_per_decade;
+            if (wMed != null && Number.isFinite(Number(wMed))) {
+              optHtml = `
+                <div style="margin:4px 0; font-size:12px; font-weight:700; color:#1d4ed8;">
+                  50-Yr Wet-Bulb Extreme: ${Number(wMed).toFixed(2)} [${Number(wP05).toFixed(2)}, ${Number(wP95).toFixed(2)}] °C
+                  <span style="font-size:10px; font-weight:500; color:#64748b;">(width: ${Number(wW).toFixed(2)} °C)</span>
+                </div>
+                <div style="font-size:11px; color:#334155; line-height:1.4;">
+                  <div>Mean Annual Max Wet-Bulb (1991–2020): <strong>${Number(wAnn).toFixed(2)} °C</strong></div>
+                  <div>Wet-Bulb Trend (1981–2025): <strong>${wTr >= 0 ? '+' : ''}${Number(wTr).toFixed(2)} °C/decade</strong></div>
+                  <div>IMD 1° 50-Yr Tmax: <strong>${tMed.toFixed(2)} °C</strong></div>
+                </div>
+              `;
+            } else {
+              optHtml = `
+                <div style="margin-top:6px; font-size:11px; color:#475569; font-style:italic;">
+                  Wet-bulb not assessed for this non-hosting district.
+                </div>
+              `;
+            }
           } else {
             optHtml = `
               <div style="margin:4px 0; font-size:12px; font-weight:700; color:#854d0e;">
@@ -565,15 +587,22 @@
             `;
           }
 
+          const nhBadge = this.activeOption === 2
+            ? 'NASA MERRA-2 (~50 km)'
+            : 'IMD 1° (~100 km)';
+          const nhFooter = this.activeOption === 2
+            ? 'Non-hosting district · NASA POWER MERRA-2 (1981–2025, Stull 2011)'
+            : 'Non-hosting district · IMD 1.0° daily Tmax (1951–2025)';
+
           return `
             <div style="font-family:'Inter', sans-serif; min-width:220px; max-width:320px; white-space:normal; word-wrap:break-word; overflow-wrap:break-word; line-height:1.4;">
               <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
                 <strong style="font-size:13px; font-family:'Bricolage Grotesque', sans-serif;">${props.district}</strong>
-                <span style="font-size:9.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:1px 5px; white-space:nowrap;">IMD 1° (~100 km)</span>
+                <span style="font-size:9.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:1px 5px; white-space:nowrap;">${nhBadge}</span>
               </div>
               <div style="font-size:11px; color:#64748b;">${props.state}</div>
               ${optHtml}
-              <div style="margin-top:5px; font-size:10px; color:#64748b;">Non-hosting district · IMD 1.0° daily Tmax (1951–2025)</div>
+              <div style="margin-top:5px; font-size:10px; color:#64748b;">${nhFooter}</div>
             </div>
           `;
         }
@@ -847,12 +876,10 @@
       const optSubtitle = this.activeOption === 1
         ? 'Non-stationary Bayesian GEV posterior median (°C, ref year 2026). All 643 districts coloured: 29 hosting districts via ERA5-Land (~10 km), 616 non-hosting via IMD 1.0° (~100 km).'
         : this.activeOption === 2
-        ? 'Non-stationary Bayesian GEV posterior median (°C, ref year 2026). Covers 29 ERA5-Land hosting districts (27 polygons); IMD 1.0° lacks humidity.'
+        ? 'Non-stationary Bayesian GEV posterior median (°C, ref year 2026). All 643 districts coloured: 29 hosting districts via ERA5-Land (~10 km), 616 non-hosting via NASA POWER MERRA-2 (~50 km).'
         : 'Mean annual days per year ≥ 40 °C (1991–2020). All 643 districts coloured: 29 hosting districts via ERA5-Land (~10 km), 616 non-hosting via IMD 1.0° (~100 km).';
 
-      const notAssessedLabel = this.activeOption === 2
-        ? 'Wet-bulb not assessed (616 non-hosting districts; IMD 1.0° temperature-only)'
-        : 'Unmapped / No data (2 district-less DCs on centroid fallback)';
+      const notAssessedLabel = 'Unmapped / No data (2 district-less DCs on centroid fallback)';
 
       const counts = this.getCategoryCounts();
       const showCounts = !window.MapView || window.MapView.showCategoryCounts !== false;
@@ -1000,8 +1027,18 @@
         const nh = this.getNonHostingRecord(props.district, props.state);
         if (nh) {
           title.textContent = props.district;
-          subtitle.textContent = `${props.state} · IMD 1.0° Gridded Context (~100 km, 1951–2025)`;
+          subtitle.textContent = `${props.state} · IMD 1.0° Tmax (1951–2025) & NASA MERRA-2 Wet-Bulb (1981–2025)`;
           const tr = nh.temp_trend_degC_per_decade;
+          const hasWb = nh.wetbulb_rl50_bayesian_median_C != null && Number.isFinite(Number(nh.wetbulb_rl50_bayesian_median_C));
+          const wbSection = hasWb ? `
+            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+              <div style="font-weight:700; color:#1d4ed8; font-size:13px; margin-bottom:4px;">
+                50-Yr Extreme Wet-Bulb: ${Number(nh.wetbulb_rl50_bayesian_median_C).toFixed(2)} [${Number(nh.wetbulb_rl50_bayesian_p05_C).toFixed(2)}, ${Number(nh.wetbulb_rl50_bayesian_p95_C).toFixed(2)}] °C
+              </div>
+              <div>Mean Annual Max Wet-Bulb (1991–2020): <strong>${Number(nh.mean_annual_max_wetbulb_1991_2020_C).toFixed(2)} °C</strong></div>
+              <div>Wet-Bulb Trend (1981–2025): <strong>${nh.wetbulb_trend_degC_per_decade >= 0 ? '+' : ''}${Number(nh.wetbulb_trend_degC_per_decade).toFixed(2)} °C/decade</strong> [${Number(nh.wetbulb_trend_p05).toFixed(2)}, ${Number(nh.wetbulb_trend_p95).toFixed(2)}]</div>
+            </div>
+          ` : '';
           content.innerHTML = `
             <div style="background:var(--surface-bone); padding:14px; border-radius:var(--radius-md); font-size:12px; color:#334155; margin-top:10px; line-height:1.5;">
               <div style="font-weight:700; color:#9a3412; font-size:13px; margin-bottom:6px;">
@@ -1010,8 +1047,9 @@
               <div>Mean Annual Max (1991–2020): <strong>${nh.mean_annual_max_temp_1991_2020_C.toFixed(2)} °C</strong></div>
               <div>Decadal Trend (1951–2025): <strong>${tr >= 0 ? '+' : ''}${tr.toFixed(2)} °C/decade</strong> [${nh.temp_trend_p05.toFixed(2)}, ${nh.temp_trend_p95.toFixed(2)}]</div>
               <div>Mean Days ≥ 40 °C (1991–2020): <strong>${nh.mean_days_ge_40C_1991_2020.toFixed(1)} days/year</strong></div>
+              ${wbSection}
               <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:11px; color:#64748b;">
-                <strong>Non-hosting district:</strong> Values derived from India Meteorological Department (IMD) 1.0° daily gridded Tmax (~100 km grid cell at ${nh.imd_grid_lat}°N, ${nh.imd_grid_lon}°E). Wet-bulb is not assessed because IMD 1.0° is temperature-only. Fit: ${nh.fit_status} (R-hat ${nh.bayesian_rhat_max.toFixed(4)}).
+                <strong>Non-hosting district:</strong> Temperature from IMD 1.0° daily Tmax (~100 km cell at ${nh.imd_grid_lat}°N, ${nh.imd_grid_lon}°E). Wet-bulb from NASA POWER MERRA-2 (~50 km cell, Stull 2011 from T2M_MAX &amp; T2MDEW, 1981–2025${hasWb ? `, R-hat ${Number(nh.wetbulb_rhat_max).toFixed(4)}` : ''}). Tmax R-hat: ${nh.bayesian_rhat_max.toFixed(4)}.
               </div>
             </div>
           `;
