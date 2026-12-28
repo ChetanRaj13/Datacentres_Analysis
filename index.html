@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>India AI Data Centre Sustainability Dashboard | TISS Dissertation</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <meta name="description" content="Analyzing India's AI data centre boom against district-level groundwater stress and power grid capacity.">
   
   <!-- Leaflet Map CSS (Local with CDN Fallback) -->
@@ -18,7 +19,7 @@
   <!-- Site Header -->
   <header class="site-header">
     <div class="brand-section">
-      <div class="brand-badge">TISS 2026</div>
+      <img class="brand-logo" src="logo.svg" width="52" height="52" alt="">
       <div>
         <h1 class="brand-title">India AI Data Centre <span class="accent">Sustainability</span></h1>
         <div class="brand-subtitle">Groundwater Stress, Energy & Regional Climate Assessment Across 29 Hosting Districts</div>
@@ -56,7 +57,7 @@
          ====================================================================== -->
     <section class="view-panel active" id="map-view">
       
-      <!-- Top Map Controls & Filter Bar -->
+      <!-- Map layer controls and filters -->
       <div class="map-filter-bar">
         
         <!-- Background Layer Switcher: Groundwater | Energy -->
@@ -74,6 +75,51 @@
             <button class="layer-switch-btn" id="btn-layer-climate" data-layer="climate">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
               Climate
+            </button>
+          </div>
+        </div>
+
+        <!-- Energy Layer Sub-navigation (Visible only when Energy layer is active) -->
+        <div class="energy-subnav-bar" id="energy-subnav" style="display: none;">
+          <div class="energy-options-group" role="tablist" aria-label="Energy Sub-options">
+            <button class="energy-opt-btn active" data-energy-opt="1" role="tab" aria-selected="true" id="opt-energy-1">
+              <span class="opt-num">1</span> Energy Demand (MW)
+            </button>
+            <button class="energy-opt-btn" data-energy-opt="2" role="tab" aria-selected="false" id="opt-energy-2">
+              <span class="opt-num">2</span> Demand vs Firm Capacity
+            </button>
+            <button class="energy-opt-btn" data-energy-opt="3" role="tab" aria-selected="false" id="opt-energy-3">
+              <span class="opt-num">3</span> Demand vs total capacity (nameplate)
+            </button>
+            <button class="energy-opt-btn" data-energy-opt="4" role="tab" aria-selected="false" id="opt-energy-4">
+              <span class="opt-num">4</span> DISCOM Ratings
+            </button>
+            <button class="energy-opt-btn" data-energy-opt="5" role="tab" aria-selected="false" id="opt-energy-5">
+              <span class="opt-num">5</span> Planned DC load vs peak
+            </button>
+          </div>
+          <!-- Option 5 Sub-basis toggle buttons (shown only when Option 5 is active) -->
+          <div class="energy-opt5-subgroup" id="energy-opt5-subgroup" style="display: none;" role="tablist" aria-label="Option 5 Basis">
+            <button class="energy-opt-basis-btn active" data-energy-basis="it" id="opt-basis-it" role="tab" aria-selected="true">
+              IT-load basis
+            </button>
+            <button class="energy-opt-basis-btn" data-energy-basis="facility" id="opt-basis-facility" role="tab" aria-selected="false">
+              Facility-load basis (net)
+            </button>
+          </div>
+        </div>
+
+        <!-- Climate Layer Sub-navigation (Visible only when Climate layer is active) -->
+        <div class="climate-subnav-bar" id="climate-subnav" style="display: none;">
+          <div class="climate-options-group" role="tablist" aria-label="Climate Sub-options">
+            <button class="climate-opt-btn active" data-climate-opt="1" role="tab" aria-selected="true" id="opt-climate-1">
+              <span class="opt-num">1</span> Temperature: 50-year extreme (°C)
+            </button>
+            <button class="climate-opt-btn" data-climate-opt="2" role="tab" aria-selected="false" id="opt-climate-2">
+              <span class="opt-num">2</span> Wet-bulb: 50-year extreme (°C)
+            </button>
+            <button class="climate-opt-btn" data-climate-opt="3" role="tab" aria-selected="false" id="opt-climate-3">
+              <span class="opt-num">3</span> Days at or above 40 °C (1991–2020 mean)
             </button>
           </div>
         </div>
@@ -152,58 +198,15 @@
         </div>
 
         <!-- Active Facilities Counter & Reset Pill -->
-        <div class="filter-counter-pill">
-          <span>Facilities:</span>
-          <span class="num" id="visible-facilities-count">118 / 118</span>
-        </div>
+        <div class="filter-summary">
+          <div class="filter-counter-pill">
+            <span>Facilities:</span>
+            <span class="num" id="visible-facilities-count">118 / 118</span>
+          </div>
 
-        <button class="filter-pill-btn" id="btn-reset-filters" style="pointer-events: auto; background: rgba(255,255,255,0.95); box-shadow: var(--shadow-md); border: 1px solid var(--hairline); border-radius: var(--radius-full); padding: 6px 13px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; width: auto;" title="Reset all map filters">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle; margin-right:3px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-          Reset
-        </button>
-      </div>
-
-      <!-- Energy Layer Sub-navigation (Visible only when Energy layer is active) -->
-      <div class="energy-subnav-bar" id="energy-subnav" style="display: none;">
-        <div class="energy-options-group" role="tablist" aria-label="Energy Sub-options">
-          <button class="energy-opt-btn active" data-energy-opt="1" role="tab" aria-selected="true" id="opt-energy-1">
-            <span class="opt-num">1</span> Energy Demand (MW)
-          </button>
-          <button class="energy-opt-btn" data-energy-opt="2" role="tab" aria-selected="false" id="opt-energy-2">
-            <span class="opt-num">2</span> Demand vs Firm Capacity
-          </button>
-          <button class="energy-opt-btn" data-energy-opt="3" role="tab" aria-selected="false" id="opt-energy-3">
-            <span class="opt-num">3</span> Demand vs total capacity (nameplate)
-          </button>
-          <button class="energy-opt-btn" data-energy-opt="4" role="tab" aria-selected="false" id="opt-energy-4">
-            <span class="opt-num">4</span> DISCOM Ratings
-          </button>
-          <button class="energy-opt-btn" data-energy-opt="5" role="tab" aria-selected="false" id="opt-energy-5">
-            <span class="opt-num">5</span> Planned DC load vs peak
-          </button>
-        </div>
-        <!-- Option 5 Sub-basis toggle buttons (shown only when Option 5 is active) -->
-        <div class="energy-opt5-subgroup" id="energy-opt5-subgroup" style="display: none;" role="tablist" aria-label="Option 5 Basis">
-          <button class="energy-opt-basis-btn active" data-energy-basis="it" id="opt-basis-it" role="tab" aria-selected="true">
-            IT-load basis
-          </button>
-          <button class="energy-opt-basis-btn" data-energy-basis="facility" id="opt-basis-facility" role="tab" aria-selected="false">
-            Facility-load basis (net)
-          </button>
-        </div>
-      </div>
-
-      <!-- Climate Layer Sub-navigation (Visible only when Climate layer is active) -->
-      <div class="climate-subnav-bar" id="climate-subnav" style="display: none;">
-        <div class="climate-options-group" role="tablist" aria-label="Climate Sub-options">
-          <button class="climate-opt-btn active" data-climate-opt="1" role="tab" aria-selected="true" id="opt-climate-1">
-            <span class="opt-num">1</span> Temperature: 50-year extreme (°C)
-          </button>
-          <button class="climate-opt-btn" data-climate-opt="2" role="tab" aria-selected="false" id="opt-climate-2">
-            <span class="opt-num">2</span> Wet-bulb: 50-year extreme (°C)
-          </button>
-          <button class="climate-opt-btn" data-climate-opt="3" role="tab" aria-selected="false" id="opt-climate-3">
-            <span class="opt-num">3</span> Days at or above 40 °C (1991–2020 mean)
+          <button class="filter-pill-btn" id="btn-reset-filters" title="Reset all map filters">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            Reset
           </button>
         </div>
       </div>
@@ -211,7 +214,7 @@
       <!-- Leaflet Map Container -->
       <div id="leaflet-map-container"></div>
 
-      <!-- Floating Map Legends (Uniform & Always Open) -->
+      <!-- The active layer legend and marker key share a single scroll area. -->
       <div class="map-floating-legends">
         
         <!-- Groundwater Stress Legend -->
@@ -266,6 +269,9 @@
           </div>
         </div>
 
+        <div id="energy-legend-container" style="display: none;"></div>
+        <div id="climate-legend-container" style="display: none;"></div>
+
         <!-- Marker Confidence & Sizing Legend -->
         <div class="legend-card">
           <div class="legend-title">
@@ -292,9 +298,9 @@
             </div>
 
             <!-- Shape = Capacity Tier -->
-            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--hairline);">
+            <div class="marker-shape-key">
               <div class="legend-subtitle">Marker Shape by Size (Blue Gradient)</div>
-              <div style="font-size:10px; color:var(--charcoal); margin-bottom:6px;">Darker blue denotes larger IT capacity</div>
+              <div class="marker-shape-note">Darker blue denotes larger IT capacity</div>
               <div class="marker-shape-list">
                 <div class="marker-shape-row">
                   <div class="marker-shape-icon">
@@ -351,7 +357,7 @@
          ====================================================================== -->
     <section class="view-panel" id="summary-view">
       
-      <!-- Editorial Hero Strip -->
+      <!-- Summary introduction -->
       <div class="summary-hero-strip">
         <div class="summary-hero-content">
           <div class="hero-tag">TISS Dissertation Synthesis · Empirical Assessment</div>
@@ -366,14 +372,14 @@
       <div class="dashboard-container">
         
         <!-- SECTION 1: KEY PERFORMANCE INDICATORS -->
-        <div class="section-label-header">01 // Headline Metrics & Tracked Inventory</div>
+        <h2 class="section-label-header"><span>01 //</span> Headline Metrics & Tracked Inventory</h2>
         <div class="kpi-grid" id="kpi-cards-grid">
           <!-- Rendered dynamically from summary_stats.json -->
         </div>
 
         <!-- SECTION 2: REGIONAL DEPLOYMENT & LOAD -->
-        <div class="section-label-header">02 // Geographic Distribution & Capacity Pipeline</div>
-        <div class="charts-grid" style="margin-bottom: 48px;">
+        <h2 class="section-label-header"><span>02 //</span> Geographic Distribution & Capacity Pipeline</h2>
+        <div class="charts-grid">
           
           <!-- Chart 1: Data Centres by State -->
           <div class="chart-card col-6">
@@ -447,7 +453,7 @@
         </div>
 
         <!-- SECTION 3: GROUNDWATER VULNERABILITY (CORE STORY) -->
-        <div class="section-label-header">03 // Environmental Stress & Hydrological Collision</div>
+        <h2 class="section-label-header"><span>03 //</span> Environmental Stress & Hydrological Collision</h2>
         <div class="charts-grid">
           
           <!-- Chart 5A: Data Centre Facilities by Groundwater Zone -->
@@ -510,12 +516,12 @@
         </div>
 
         <!-- SECTION 4: REGIONAL ENERGY GRID & HEADROOM CONSTRAINTS -->
-        <div class="section-label-header" style="margin-top: 48px;">04 // Regional Energy Grid & Headroom Constraints</div>
-        <div class="kpi-grid" id="energy-kpi-cards-grid" style="margin-bottom: 24px;">
+        <h2 class="section-label-header"><span>04 //</span> Regional Energy Grid & Headroom Constraints</h2>
+        <div class="kpi-grid" id="energy-kpi-cards-grid">
           <!-- Rendered dynamically from summary_stats.json energy_kpi_cards -->
         </div>
 
-        <div class="charts-grid" style="margin-bottom: 48px;">
+        <div class="charts-grid">
           <!-- Chart 8: Firm Headroom vs Peak Demand by Host State -->
           <div class="chart-card col-6">
             <div class="chart-header">
@@ -560,8 +566,8 @@
         </div>
 
         <!-- SECTION 5: REGIONAL CLIMATE CONTEXT & EXTREME HEAT EXPOSURE -->
-        <div class="section-label-header" style="margin-top: 48px;">05 // Regional Climate Context & Extreme Heat Exposure</div>
-        <div class="kpi-grid" id="climate-kpi-cards-grid" style="margin-bottom: 24px;">
+        <h2 class="section-label-header"><span>05 //</span> Regional Climate Context & Extreme Heat Exposure</h2>
+        <div class="kpi-grid" id="climate-kpi-cards-grid">
           <!-- Rendered dynamically from summary_stats.json climate_kpi_cards -->
         </div>
 
@@ -609,9 +615,9 @@
           </div>
 
           <!-- Climate Methodological Caveat Card -->
-          <div class="chart-card col-12" style="background:#f8fafc; border-left:4px solid #0284c7;">
-            <div style="padding:14px 18px; font-size:12px; line-height:1.6; color:#334155;">
-              <strong style="color:#0f172a; font-family:'Bricolage Grotesque', sans-serif; font-size:13px;">Methodological Protocol &amp; Caveats for Regional Climate Context:</strong><br>
+          <div class="chart-card col-12 methodology">
+            <div>
+              <strong>Methodological Protocol &amp; Caveats for Regional Climate Context:</strong><br>
               Regional context at about 10 km (ERA5-Land grid). Not site microclimate. Not for engineering design values.
               Class breaks are display classes, not risk scores. 50-year values are model estimates with wide uncertainty.
               Never combine regional climate context with water or energy risk scores.

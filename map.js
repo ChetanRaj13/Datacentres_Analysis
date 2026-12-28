@@ -40,23 +40,24 @@
         window.ClimateLayer.init(this.map, this.districtsLayer, this.geojsonData);
       }
 
-      // Force Leaflet to update its geometry and fit India bounds cleanly
-      setTimeout(() => {
-        if (this.map) {
-          this.map.invalidateSize();
-          if (this.districtsLayer && this.districtsLayer.getLayers().length > 0) {
-            try {
-              this.map.fitBounds(this.districtsLayer.getBounds(), { padding: [30, 30] });
-            } catch (err) {}
-          }
-        }
-      }, 120);
-
-      window.addEventListener('resize', () => {
-        if (this.map) {
-          this.map.invalidateSize();
-        }
+      // Measure the visible map, including when Summary is the initial tab.
+      // Keep a user's closer view when the surrounding panels change size.
+      let overviewZoom;
+      let lastSize;
+      const observer = new ResizeObserver(([{ contentRect }]) => {
+        if (!contentRect.width || !contentRect.height) return;
+        const size = L.point(contentRect.width, contentRect.height);
+        if (lastSize && lastSize.equals(size)) return;
+        lastSize = size;
+        this.map.invalidateSize();
+        if (overviewZoom !== undefined && this.map.getZoom() !== overviewZoom) return;
+        const bounds = this.districtsLayer.getBounds();
+        if (!bounds.isValid()) return;
+        this.map.setMinZoom(contentRect.width < 400 ? 3 : 4);
+        this.map.fitBounds(bounds, { padding: [24, 24], animate: false });
+        overviewZoom = this.map.getZoom();
       });
+      observer.observe(this.map.getContainer());
     },
 
     // Create Leaflet instance
@@ -69,6 +70,8 @@
       this.map = L.map('leaflet-map-container', {
         center: [22.0, 79.5],
         zoom: 5,
+        // Fit the country between the side panels without rounding down a full zoom level.
+        zoomSnap: 0.1,
         minZoom: 4,
         maxZoom: 14,
         zoomControl: true,
@@ -233,12 +236,6 @@
           `, { sticky: true, opacity: 0.98, className: 'leaflet-custom-tooltip' });
         }
       }).addTo(this.map);
-
-      if (this.districtsLayer && this.districtsLayer.getLayers().length > 0) {
-        try {
-          this.map.fitBounds(this.districtsLayer.getBounds(), { padding: [30, 30] });
-        } catch (e) {}
-      }
     },
 
     // Populate State Filter Options
@@ -308,8 +305,8 @@
     // Calculate marker size based on capacity (used for SVG dimensions)
     getMarkerSize: function (mw) {
       const safeMw = (!mw || mw <= 0) ? 5 : mw;
-      const s = Math.sqrt(safeMw) * 0.65 + 8;
-      return Math.min(Math.max(s, 11), 30);
+      const s = Math.sqrt(safeMw) * 0.5 + 6.5;
+      return Math.min(Math.max(s, 9), 23);
     },
 
     // Create SVG shape icon for a data centre marker
@@ -322,8 +319,8 @@
       // Blue gradient for size with crisp white outline so marker stands out on any background
       const fillColor = isFallback ? 'rgba(255, 255, 255, 0.45)' : tierColor;
       const strokeColor = isFallback ? tierColor : '#ffffff';
-      const strokeWidth = isFallback ? 1.8 : 1.8;
-      const dashArray = isFallback ? '2.5,2.5' : 'none';
+      const strokeWidth = 1.3;
+      const dashArray = isFallback ? '2,1.8' : 'none';
 
       let shapeHtml = '';
 
@@ -363,7 +360,7 @@
 
       // Add center dot for fallback markers in matching tier blue with white rim
       if (isFallback) {
-        shapeHtml = shapeHtml.replace('</svg>', `<circle cx="${half.toFixed(1)}" cy="${half.toFixed(1)}" r="2.2" fill="${tierColor}" stroke="#ffffff" stroke-width="0.8" /></svg>`);
+        shapeHtml = shapeHtml.replace('</svg>', `<circle cx="${half.toFixed(1)}" cy="${half.toFixed(1)}" r="1.5" fill="${tierColor}" stroke="#ffffff" stroke-width="0.6" /></svg>`);
       }
 
       return L.divIcon({

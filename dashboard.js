@@ -476,23 +476,24 @@
       });
     },
 
-    // Global Chart.js defaults to match Replicate / Editorial styling
+    // Match chart labels and tooltips to the surrounding dashboard.
     applyChartDefaults: function () {
-      Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+      Chart.defaults.animation.duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
+      Chart.defaults.font.family = "'Inter', 'Segoe UI', system-ui, sans-serif";
       Chart.defaults.font.size = 12;
-      Chart.defaults.color = '#575757';
-      Chart.defaults.plugins.tooltip.backgroundColor = '#202020';
+      Chart.defaults.color = '#53665e';
+      Chart.defaults.plugins.tooltip.backgroundColor = '#103e30';
       Chart.defaults.plugins.tooltip.titleFont = {
-        family: "'Bricolage Grotesque', sans-serif",
+        family: Chart.defaults.font.family,
         size: 13,
         weight: '700'
       };
       Chart.defaults.plugins.tooltip.bodyFont = {
-        family: "'JetBrains Mono', monospace",
+        family: Chart.defaults.font.family,
         size: 12
       };
       Chart.defaults.plugins.tooltip.padding = 10;
-      Chart.defaults.plugins.tooltip.cornerRadius = 6;
+      Chart.defaults.plugins.tooltip.cornerRadius = 10;
       Chart.defaults.plugins.tooltip.boxPadding = 4;
     },
 
@@ -534,8 +535,8 @@
           datasets: [{
             label: 'Campuses',
             data: values,
-            backgroundColor: '#ea2804',
-            borderRadius: 4,
+            backgroundColor: '#20815a',
+            borderRadius: 8,
             barThickness: 16
           }]
         },
@@ -577,16 +578,16 @@
             {
               label: 'Live IT Load (MW)',
               data: liveMW,
-              backgroundColor: '#202020',
-              borderRadius: 3,
-              barThickness: 12
+              backgroundColor: '#103e30',
+              borderRadius: 5,
+              barThickness: 9
             },
             {
               label: 'Planned IT Load (MW)',
               data: plannedMW,
-              backgroundColor: '#ea2804',
-              borderRadius: 3,
-              barThickness: 12
+              backgroundColor: '#48b285',
+              borderRadius: 5,
+              barThickness: 9
             }
           ]
         },
@@ -1001,9 +1002,9 @@
       if (!ctx) return;
 
       const colorMap = {
-        'Metro / Tier-1 Core': '#202020',
-        'Satellite / Industrial Suburb': '#ea2804',
-        'Emerging / Tier-2+ Locations': '#3b82f6'
+        'Metro / Tier-1 Core': '#103e30',
+        'Satellite / Industrial Suburb': '#20815a',
+        'Emerging / Tier-2+ Locations': '#64bd95'
       };
 
       const labels = data.map(d => d.type);
